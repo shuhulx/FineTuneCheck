@@ -43,8 +43,12 @@ jobs:
           import re
           from pathlib import Path
 
+          dist = Path("dist")
+          artifacts = set(dist.iterdir())
+          if len(artifacts) != 2 or any(not p.is_file() or p.is_symlink() for p in artifacts):
+              raise ValueError("Expected exactly one wheel and one source distribution")
           for suffix, key in (("*.whl", "WHEEL_SHA256"), ("*.tar.gz", "SDIST_SHA256")):
-              (artifact,) = Path("dist").glob(suffix)
+              (artifact,) = dist.glob(suffix)
               expected = os.environ[key]
               assert re.fullmatch("[a-f0-9]{64}", expected), key
               with artifact.open("rb") as stream:
