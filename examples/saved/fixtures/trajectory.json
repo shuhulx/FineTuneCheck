@@ -1,0 +1,58 @@
+{
+  "checkpoints": [
+    {
+      "id": "baseline",
+      "path": "native.json",
+      "arm": {
+        "source_arm": "base",
+        "protocol": {
+          "tokenizer": "fixture-v1",
+          "template": "plain"
+        }
+      }
+    },
+    {
+      "id": "candidate",
+      "path": "native.json",
+      "arm": {
+        "source_arm": "ft",
+        "protocol": {
+          "tokenizer": "fixture-v1",
+          "template": "plain"
+        }
+      }
+    },
+    {
+      "id": "baseline-copy-control",
+      "path": "native.json",
+      "arm": {
+        "source_arm": "base",
+        "protocol": {
+          "tokenizer": "fixture-v1",
+          "template": "plain"
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "task": "synthetic-task",
+    "scorer": "fixture-scorer",
+    "roster": [
+      {
+        "sample_id": "gain"
+      },
+      {
+        "sample_id": "loss"
+      },
+      {
+        "sample_id": "judge-error"
+      },
+      {
+        "sample_id": "truncated"
+      },
+      {
+        "sample_id": "missing"
+      }
+    ]
+  }
+}

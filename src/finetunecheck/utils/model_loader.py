@@ -270,7 +270,7 @@ class ModelLoader:
 
             base = AutoModelForCausalLM.from_pretrained(
                 spec.base_model,
-                torch_dtype=dtype,
+                dtype=dtype,
                 device_map=device_map,
             )
             adapter_kwargs = {"revision": spec.revision} if spec.revision else {}
@@ -281,7 +281,7 @@ class ModelLoader:
         else:
             model = AutoModelForCausalLM.from_pretrained(
                 spec.path,
-                torch_dtype=dtype,
+                dtype=dtype,
                 device_map=device_map,
                 **({"revision": spec.revision} if spec.revision else {}),
             )

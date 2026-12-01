@@ -53,7 +53,7 @@ def backward_transfer(
     *,
     exclude_target: str | None = None,
 ) -> float | None:
-    """Mean absolute FT-minus-base delta for measured non-target categories.
+    """Mean signed FT-minus-base delta for measured non-target categories.
 
     Missing/error categories are not reinterpreted as zero; callers must retain
     them as missing evidence and gate the verdict accordingly.
@@ -242,3 +242,42 @@ def paired_delta_interval(
     center = mean(deltas)
     half_width = 1.96 * stdev(deltas) / math.sqrt(len(deltas))
     return center, center - half_width, center + half_width
+
+
+def paired_category_interval(
+    base: CategoryScore, candidate: CategoryScore
+) -> tuple[float, float, float] | None:
+    """Require a complete ordered pairing before reporting uncertainty."""
+    ids = base.selected_sample_ids
+    if (
+        base.status != MeasurementStatus.MEASURED
+        or candidate.status != MeasurementStatus.MEASURED
+        or candidate.selected_sample_ids != ids
+        or len(set(ids)) != len(ids)
+        or len(ids) != len(base.sample_scores)
+        or len(ids) != len(candidate.sample_scores)
+        or base.expected_samples != len(ids)
+        or candidate.expected_samples != len(ids)
+        or base.probe_digest != candidate.probe_digest
+    ):
+        return None
+    n = len(ids)
+    if n < 2:
+        return None
+    center = mean(
+        ft - original for original, ft in zip(base.sample_scores, candidate.sample_scores)
+    )
+    # Each paired difference lies in [-1, 1]. Hoeffding's two-sided bound
+    # assumes independent sampled pairs and does not assume Gaussian deltas.
+    lower, upper = bounded_delta_interval(center, n, span=1.0, confidence=0.95)
+    return center, lower, upper
+
+
+def bounded_delta_interval(
+    center: float, n: int, *, span: float, confidence: float
+) -> tuple[float, float]:
+    """Two-sided Hoeffding bounds for independent paired differences in [-span, span]."""
+    if not 0 < confidence < 1 or n < 1 or not 0 < span < math.inf or not -span <= center <= span:
+        raise ValueError("Invalid paired mean, sample count, span or confidence.")
+    radius = span * math.sqrt(2 * math.log(2 / (1 - confidence)) / n)
+    return max(-span, center - radius), min(span, center + radius)

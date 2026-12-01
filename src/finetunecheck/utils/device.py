@@ -70,13 +70,14 @@ def get_device_info() -> dict:
     info: dict = {"device": device}
 
     if device == "cuda":
+        from torch.version import cuda
+
         idx = torch.cuda.current_device()
         info["device_name"] = torch.cuda.get_device_name(idx)
-        total = torch.cuda.get_device_properties(idx).total_mem
+        free, total = torch.cuda.mem_get_info(idx)
         info["memory_total_gb"] = round(total / (1024**3), 2)
-        free, _ = torch.cuda.mem_get_info(idx)
         info["memory_available_gb"] = round(free / (1024**3), 2)
-        info["cuda_version"] = torch.version.cuda or "unknown"
+        info["cuda_version"] = cuda or "unknown"
     elif device == "mps":
         info["device_name"] = "Apple Silicon (MPS)"
         try:

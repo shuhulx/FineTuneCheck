@@ -1,0 +1,34 @@
+{
+  "task": "synthetic-task",
+  "scorer": "fixture-scorer",
+  "roster": [
+    {
+      "sample_id": "gain"
+    },
+    {
+      "sample_id": "loss"
+    },
+    {
+      "sample_id": "judge-error"
+    },
+    {
+      "sample_id": "truncated"
+    },
+    {
+      "sample_id": "missing"
+    }
+  ],
+  "missing_scenarios": [
+    {
+      "name": "low-candidate-outcomes",
+      "baseline": [
+        0,
+        1
+      ],
+      "candidate": [
+        0,
+        0.25
+      ]
+    }
+  ]
+}

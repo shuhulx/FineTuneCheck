@@ -110,8 +110,9 @@ class ActivationDriftAnalyzer:
         for layer_idx in common_layers:
             base = base_states[layer_idx]
             ft = ft_states[layer_idx]
-            n = min(base.shape[0], ft.shape[0])
-            cos_sim = F.cosine_similarity(base[:n], ft[:n], dim=-1)
+            if base.shape != ft.shape:
+                raise ValueError("Hidden-state cosine requires aligned samples and coordinates")
+            cos_sim = F.cosine_similarity(base, ft, dim=-1)
             drift[f"layer_{layer_idx}"] = float(cos_sim.mean().item())
 
         return drift
@@ -183,12 +184,13 @@ class ActivationDriftAnalyzer:
                 if base_w.dim() != 4 or ft_w.dim() != 4:
                     continue
 
-                n = min(base_w.shape[0], ft_w.shape[0])
-                num_heads = min(base_w.shape[1], ft_w.shape[1])
-                seq_len = min(base_w.shape[2], ft_w.shape[2])
-
-                base_w = base_w[:n, :num_heads, :seq_len, :seq_len]
-                ft_w = ft_w[:n, :num_heads, :seq_len, :seq_len]
+                if base_w.shape != ft_w.shape or base_w.shape[2:] != (base_mask.shape[1],) * 2:
+                    raise ValueError("Attention cosine requires aligned layers, heads and tokens")
+                n, num_heads = base_w.shape[:2]
+                mask = base_mask.cpu().bool()
+                valid = (mask[:, :, None] & mask[:, None, :]).unsqueeze(1)
+                base_w = base_w.masked_fill(~valid, 0)
+                ft_w = ft_w.masked_fill(~valid, 0)
 
                 for head_idx in range(num_heads):
                     # Flatten attention pattern per sample: (n, seq*seq)
@@ -199,7 +201,7 @@ class ActivationDriftAnalyzer:
                     key = (layer_idx, head_idx)
                     if key not in head_sims:
                         head_sims[key] = []
-                    head_sims[key].append(float(cos.mean().item()))
+                    head_sims[key].extend(cos.tolist())
 
         self._attention_available = bool(head_sims)
 

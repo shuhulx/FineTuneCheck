@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal, cast
 
 import typer
 from rich.console import Console
+
+from finetunecheck.monitor import app as monitor_app
+from finetunecheck.reliability import app as reliability_app
+from finetunecheck.study import app as study_app
 
 
 def _version_callback(value: bool) -> None:
@@ -22,6 +27,9 @@ app = typer.Typer(
     no_args_is_help=True,
     rich_markup_mode="rich",
 )
+app.add_typer(monitor_app, name="monitor")
+app.add_typer(reliability_app, name="reliability")
+app.add_typer(study_app, name="study")
 console = Console()
 
 
@@ -367,6 +375,57 @@ def list_probes() -> None:
     console.print(table)
 
 
+@app.command("compare-saved")
+def compare_saved_cmd(
+    baseline: Path = typer.Argument(..., exists=True, dir_okay=False, readable=True),
+    candidate: Path = typer.Argument(..., exists=True, dir_okay=False, readable=True),
+    spec: Path = typer.Option(
+        ..., exists=True, dir_okay=False, help="Comparison specification JSON."
+    ),
+    json_out: Path = typer.Option(..., help="Write the versioned evidence ledger here."),
+    html_out: Path = typer.Option(..., help="Write the self-contained HTML report here."),
+) -> None:
+    """Compare saved evaluations offline using declared roles, scorer and pairing rules."""
+    from finetunecheck.saved import compare_saved
+    from finetunecheck.saved.readers import read_bytes, read_json
+    from finetunecheck.saved.report import write_report
+
+    try:
+        if any(
+            p.resolve() == spec.resolve() or (p.exists() and p.samefile(spec))
+            for p in (json_out, html_out)
+        ):
+            raise ValueError("Output paths must differ from the input specification.")
+        result = compare_saved(baseline, candidate, read_json(read_bytes(spec)))
+        write_report(result, json_out, html_out)
+    except (ValueError, OSError, ImportError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(
+        f"{result['statistics']['status']} · {result['coverage']['scored_pairs']} scored pairs"
+    )
+    typer.echo(f"JSON {json_out}\nHTML {html_out}")
+
+
+@app.command("trajectory")
+def trajectory_cmd(
+    manifest: Path = typer.Argument(..., exists=True, dir_okay=False),
+    json_out: Path = typer.Option(...),
+    html_out: Path = typer.Option(...),
+) -> None:
+    """Compare adjacent and initial-to-current checkpoints on a common evaluation roster."""
+    from finetunecheck.saved import compare_trajectory
+    from finetunecheck.saved.readers import read_bytes, read_json
+    from finetunecheck.saved.report import write_outputs
+
+    try:
+        result = compare_trajectory(read_json(read_bytes(manifest)), base_dir=manifest.parent)
+        inputs = [manifest, *(arm["source_path"] for arm in result["checkpoints"])]
+        write_outputs(result, json_out, html_out, inputs, "trajectory.html.j2")
+    except (ValueError, OSError, ImportError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"{len(result['checkpoints'])} checkpoints; {len(result['contrasts'])} contrasts")
+
+
 @app.command()
 def version() -> None:
     """Print version."""
@@ -378,6 +437,66 @@ def version() -> None:
 def main() -> None:
     """Entry point for the CLI."""
     app()
+
+
+@app.command("policy")
+def policy_cmd(
+    policy: Path, comparisons: list[Path], output: Path = typer.Option(..., "--output", "-o")
+) -> None:
+    """Apply a research regression policy to saved paired comparisons."""
+    from finetunecheck.bundle import _read
+    from finetunecheck.policy import evaluate_policy
+    from finetunecheck.study import _json_file, _outputs
+
+    try:
+        _outputs([output], [policy, *comparisons])
+        pol, pol_hash = _read(policy)
+        sources = [_read(p) for p in comparisons]
+        result = evaluate_policy(pol, [doc for doc, _ in sources])
+        result.update(policy_sha256=pol_hash, comparison_sha256=[sha for _, sha in sources])
+        _json_file(output, result)
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"{result['status']} · {result['observed_regressions']} observed regressions")
+    raise typer.Exit(result["exit_code"])
+
+
+@app.command("rescore")
+def rescore_cmd(
+    ledger: Path, rubric: Path, output: Path = typer.Option(..., "--output", "-o")
+) -> None:
+    """Apply a versioned deterministic rubric to existing responses."""
+    import json
+
+    from finetunecheck.bundle import _read
+    from finetunecheck.rescore import rescore
+    from finetunecheck.study import _outputs
+
+    try:
+        result = rescore(ledger, _read(rubric)[0])
+        sources = [Path(a["source_path"]) for a in result["comparison"]["arms"].values()]
+        _outputs([output], [ledger, rubric, *sources])
+        encoded = json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("x", encoding="utf-8") as stream:
+            stream.write(encoded + "\n")
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"Rescored {result['comparison']['coverage']['scored_pairs']} pairs · {output}")
+
+
+@app.command("demo")
+def demo_cmd(directory: Path) -> None:
+    """Create and review a synthetic response pair in a new directory."""
+    from finetunecheck.demo import run_demo
+
+    try:
+        run_demo(directory)
+    except (OSError, ValueError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(
+        "Synthetic policy: violated before rubric correction; satisfied after. See before.json and after.json."
+    )
 
 
 if __name__ == "__main__":

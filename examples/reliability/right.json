@@ -1,0 +1,40 @@
+{
+  "schema_version": "ftcheck.judge-decisions/v1",
+  "split_id": "synthetic-heldout",
+  "id_namespace": "fixture-unit-v1",
+  "positive_label": "fixture belongs to the target class",
+  "negative_label": "fixture belongs to the control class",
+  "judge_id": "synthetic-right",
+  "judge_version": "fixture-v1",
+  "rubric": "Prewritten binary fixture decisions",
+  "records": [
+    {
+      "sample_id": "heldout-0",
+      "decision": 1
+    },
+    {
+      "sample_id": "heldout-1",
+      "decision": 0
+    },
+    {
+      "sample_id": "heldout-2",
+      "decision": 1
+    },
+    {
+      "sample_id": "heldout-3",
+      "decision": 0
+    },
+    {
+      "sample_id": "heldout-4",
+      "decision": 0
+    },
+    {
+      "sample_id": "heldout-5",
+      "decision": 0
+    },
+    {
+      "sample_id": "heldout-6",
+      "decision": 1
+    }
+  ]
+}

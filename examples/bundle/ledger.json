@@ -1,0 +1,412 @@
+{
+  "arms": {
+    "baseline": {
+      "category_error": null,
+      "category_provenance": {
+        "probe_version": "1"
+      },
+      "category_status": "MEASURED",
+      "declared_settings": [],
+      "format": "native",
+      "producer_version": "2.0.2",
+      "reported_expected_count": 2,
+      "role": "baseline",
+      "settings": {
+        "dataset": "demo",
+        "dataset_version": "synthetic-v1",
+        "evaluation": {
+          "backend": "synthetic",
+          "scoring_rules": "strict"
+        },
+        "generation": {
+          "mode": "fixture"
+        },
+        "judge": {
+          "scorer": "strict",
+          "version": "1"
+        },
+        "model": "synthetic/base",
+        "task": "demo",
+        "task_version": "1",
+        "template": null,
+        "tokenizer": null
+      },
+      "source_arm": "base",
+      "source_path": "native.json",
+      "source_sha256": "085d743be28e0ba5ca8865547072a4a0b64897e21456339eaac05dd2c998d68e",
+      "weight_content_sha256": "08c54c1ba30cf835b7a789fd6e8296d0b6721e4293346e84f6061dc48cc7d9af"
+    },
+    "candidate": {
+      "category_error": null,
+      "category_provenance": {
+        "probe_version": "1"
+      },
+      "category_status": "MEASURED",
+      "declared_settings": [],
+      "format": "native",
+      "producer_version": "2.0.2",
+      "reported_expected_count": 2,
+      "role": "candidate",
+      "settings": {
+        "dataset": "demo",
+        "dataset_version": "synthetic-v1",
+        "evaluation": {
+          "backend": "synthetic",
+          "scoring_rules": "strict"
+        },
+        "generation": {
+          "mode": "fixture"
+        },
+        "judge": {
+          "scorer": "strict",
+          "version": "1"
+        },
+        "model": "synthetic/candidate",
+        "task": "demo",
+        "task_version": "1",
+        "template": null,
+        "tokenizer": null
+      },
+      "source_arm": "ft",
+      "source_path": "native.json",
+      "source_sha256": "085d743be28e0ba5ca8865547072a4a0b64897e21456339eaac05dd2c998d68e",
+      "weight_content_sha256": "634a6b486996f26c7f8dfc48133a8e3c906db3e21a64ce1b3c48adf29a4b0e37"
+    }
+  },
+  "compatibility": {
+    "conflicts": [],
+    "differences": {},
+    "interpretation": "Difference between the recorded end-to-end systems.",
+    "missing_protocol": [],
+    "status": "compatible"
+  },
+  "coverage": {
+    "baseline_observed": 2,
+    "candidate_observed": 2,
+    "conflicts": 0,
+    "intended": 2,
+    "matched": 2,
+    "missing_baseline": 0,
+    "missing_candidate": 0,
+    "scored_pairs": 2,
+    "unscored_pairs": 0
+  },
+  "ledger": [
+    {
+      "baseline": {
+        "cluster_id": null,
+        "error": null,
+        "evidence": {
+          "details": {
+            "prompt": "Synthetic yes item 0",
+            "reference": "yes"
+          },
+          "error": null,
+          "explanation": "",
+          "judge_type": "strict",
+          "latency_ms": null,
+          "model_output": "yes",
+          "provenance": {},
+          "raw_judge_output": null,
+          "sample_id": "0",
+          "score": 1.0,
+          "status": "MEASURED",
+          "test_cases": []
+        },
+        "explanation": "",
+        "judge_provenance": {},
+        "output": "yes",
+        "prompt": "Synthetic yes item 0",
+        "score": 1.0,
+        "scorer": "strict",
+        "source_ref": "/base_scores/demo/sample_verdicts/0",
+        "source_sha256": "085d743be28e0ba5ca8865547072a4a0b64897e21456339eaac05dd2c998d68e",
+        "status": "measured",
+        "target": "yes",
+        "truncated": null,
+        "unit": {
+          "condition": "",
+          "dataset": "demo",
+          "dataset_version": "synthetic-v1",
+          "epoch": 1,
+          "sample_id": "0",
+          "scorer": "strict",
+          "task": "demo",
+          "task_version": "1"
+        }
+      },
+      "candidate": {
+        "cluster_id": null,
+        "error": null,
+        "evidence": {
+          "details": {
+            "prompt": "Synthetic yes item 0",
+            "reference": "yes"
+          },
+          "error": null,
+          "explanation": "",
+          "judge_type": "strict",
+          "latency_ms": null,
+          "model_output": "YES",
+          "provenance": {},
+          "raw_judge_output": null,
+          "sample_id": "0",
+          "score": 0.0,
+          "status": "MEASURED",
+          "test_cases": []
+        },
+        "explanation": "",
+        "judge_provenance": {},
+        "output": "YES",
+        "prompt": "Synthetic yes item 0",
+        "score": 0.0,
+        "scorer": "strict",
+        "source_ref": "/ft_scores/demo/sample_verdicts/0",
+        "source_sha256": "085d743be28e0ba5ca8865547072a4a0b64897e21456339eaac05dd2c998d68e",
+        "status": "measured",
+        "target": "yes",
+        "truncated": null,
+        "unit": {
+          "condition": "",
+          "dataset": "demo",
+          "dataset_version": "synthetic-v1",
+          "epoch": 1,
+          "sample_id": "0",
+          "scorer": "strict",
+          "task": "demo",
+          "task_version": "1"
+        }
+      },
+      "cluster_id": "0",
+      "declared_cluster_id": null,
+      "delta": -1.0,
+      "effect": -1.0,
+      "issues": [],
+      "planned": true,
+      "status": "regression",
+      "unit": {
+        "condition": "",
+        "dataset": "demo",
+        "dataset_version": "synthetic-v1",
+        "epoch": 1,
+        "sample_id": "0",
+        "scorer": "strict",
+        "task": "demo",
+        "task_version": "1"
+      }
+    },
+    {
+      "baseline": {
+        "cluster_id": null,
+        "error": null,
+        "evidence": {
+          "details": {
+            "prompt": "Synthetic yes item 1",
+            "reference": "yes"
+          },
+          "error": null,
+          "explanation": "",
+          "judge_type": "strict",
+          "latency_ms": null,
+          "model_output": "yes",
+          "provenance": {},
+          "raw_judge_output": null,
+          "sample_id": "1",
+          "score": 1.0,
+          "status": "MEASURED",
+          "test_cases": []
+        },
+        "explanation": "",
+        "judge_provenance": {},
+        "output": "yes",
+        "prompt": "Synthetic yes item 1",
+        "score": 1.0,
+        "scorer": "strict",
+        "source_ref": "/base_scores/demo/sample_verdicts/1",
+        "source_sha256": "085d743be28e0ba5ca8865547072a4a0b64897e21456339eaac05dd2c998d68e",
+        "status": "measured",
+        "target": "yes",
+        "truncated": null,
+        "unit": {
+          "condition": "",
+          "dataset": "demo",
+          "dataset_version": "synthetic-v1",
+          "epoch": 1,
+          "sample_id": "1",
+          "scorer": "strict",
+          "task": "demo",
+          "task_version": "1"
+        }
+      },
+      "candidate": {
+        "cluster_id": null,
+        "error": null,
+        "evidence": {
+          "details": {
+            "prompt": "Synthetic yes item 1",
+            "reference": "yes"
+          },
+          "error": null,
+          "explanation": "",
+          "judge_type": "strict",
+          "latency_ms": null,
+          "model_output": "yes",
+          "provenance": {},
+          "raw_judge_output": null,
+          "sample_id": "1",
+          "score": 1.0,
+          "status": "MEASURED",
+          "test_cases": []
+        },
+        "explanation": "",
+        "judge_provenance": {},
+        "output": "yes",
+        "prompt": "Synthetic yes item 1",
+        "score": 1.0,
+        "scorer": "strict",
+        "source_ref": "/ft_scores/demo/sample_verdicts/1",
+        "source_sha256": "085d743be28e0ba5ca8865547072a4a0b64897e21456339eaac05dd2c998d68e",
+        "status": "measured",
+        "target": "yes",
+        "truncated": null,
+        "unit": {
+          "condition": "",
+          "dataset": "demo",
+          "dataset_version": "synthetic-v1",
+          "epoch": 1,
+          "sample_id": "1",
+          "scorer": "strict",
+          "task": "demo",
+          "task_version": "1"
+        }
+      },
+      "cluster_id": "1",
+      "declared_cluster_id": null,
+      "delta": 0.0,
+      "effect": 0.0,
+      "issues": [],
+      "planned": true,
+      "status": "unchanged",
+      "unit": {
+        "condition": "",
+        "dataset": "demo",
+        "dataset_version": "synthetic-v1",
+        "epoch": 1,
+        "sample_id": "1",
+        "scorer": "strict",
+        "task": "demo",
+        "task_version": "1"
+      }
+    }
+  ],
+  "pairing_keys": [
+    "task",
+    "task_version",
+    "dataset",
+    "dataset_version",
+    "sample_id",
+    "epoch",
+    "condition",
+    "scorer"
+  ],
+  "producer_version": "2.0.2",
+  "roster_notes": [],
+  "schema_version": "finetunecheck.saved-comparison.v1",
+  "scorer": "strict",
+  "spec": {
+    "arms": {
+      "baseline": {
+        "format": "native",
+        "protocol": {
+          "dataset": null,
+          "dataset_version": null,
+          "evaluation": null,
+          "generation": null,
+          "judge": null,
+          "template": null,
+          "tokenizer": null
+        },
+        "source_arm": null,
+        "weight_content_sha256": "08c54c1ba30cf835b7a789fd6e8296d0b6721e4293346e84f6061dc48cc7d9af"
+      },
+      "candidate": {
+        "format": "native",
+        "protocol": {
+          "dataset": null,
+          "dataset_version": null,
+          "evaluation": null,
+          "generation": null,
+          "judge": null,
+          "template": null,
+          "tokenizer": null
+        },
+        "source_arm": null,
+        "weight_content_sha256": "634a6b486996f26c7f8dfc48133a8e3c906db3e21a64ce1b3c48adf29a4b0e37"
+      }
+    },
+    "assume_independent": false,
+    "available_pairs": false,
+    "confidence": 0.95,
+    "direction": "higher",
+    "independent_unit": "sample",
+    "margin": 0.0,
+    "missing_scenarios": [],
+    "purpose": "system",
+    "roster": null,
+    "score_range": [
+      0.0,
+      1.0
+    ],
+    "scorer": null,
+    "task": null
+  },
+  "statistics": {
+    "assumptions": "Independent representative units; bounded scores; fixed task and score semantics.",
+    "confidence": 0.95,
+    "estimand": "Equal-weight mean over units of their mean direction-adjusted paired differences.",
+    "finite_cohort_bounds": [
+      -0.5,
+      -0.5
+    ],
+    "independent_unit": "sample",
+    "interval": null,
+    "judge_uncertainty": "Systematic scorer error is unquantified by these bounds.",
+    "limitations": [
+      "Independent sampling was not declared."
+    ],
+    "margin": 0.0,
+    "mean_effect": -0.5,
+    "method": "Two-sided Hoeffding bound for independent bounded unit means.",
+    "missing_sensitivity": {
+      "limitations": [],
+      "missingness_counts": {
+        "baseline_missing": 0,
+        "both_measured": 2,
+        "both_missing": 0,
+        "candidate_missing": 0
+      },
+      "scenarios": [
+        {
+          "baseline_range": [
+            0.0,
+            1.0
+          ],
+          "candidate_range": [
+            0.0,
+            1.0
+          ],
+          "effect_bounds": [
+            -0.5,
+            -0.5
+          ],
+          "finite_roster_conclusion": "regression_for_all_completions",
+          "name": "unrestricted"
+        }
+      ]
+    },
+    "repeat_policy": "Average paired epochs and conditions within unit.",
+    "scored_observations": 2,
+    "scored_units": 2,
+    "status": "insufficient_evidence"
+  }
+}

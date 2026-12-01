@@ -31,12 +31,6 @@ htmlcov/
 # Cache
 .diskcache/
 
-# IDE / tool config
-.claude/
-
-# Internal docs (not for public)
-FineTuneCheck_PROJECT_SPEC.md
-
 # Build artifacts
 *.so
 

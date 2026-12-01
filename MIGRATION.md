@@ -1,5 +1,10 @@
 # Migrating to 2.0.0
 
+## From 2.0.2 to 3.0.0
+
+Use Python 3.11 or later. Python 3.10 cannot resolve the tested patched filelock dependency. The native result and metric schema IDs remain 2.0.0; the package version records the producer separately. Read existing native JSON through `ftcheck compare-saved`. Preserve archived results when applying replacement rubrics. The new SQLite JSON cache is populated by later runs; the previous cache format is ignored. CKA model comparisons now require aligned token IDs and attention masks.
+
+
 Most existing CLI and Python usage still works in 2.0.0. The important difference is that missing
 or incomplete results are now reported plainly instead of being folded into a normal score. The
 old single-target field remains available as an alias.

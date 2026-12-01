@@ -28,8 +28,7 @@ class CKAAnalyzer:
     """Layer-by-layer CKA between base and fine-tuned model representations.
 
     CKA measures representational similarity independent of rotation/scaling.
-    CKA=1.0 means identical representations, CKA<0.8 indicates significant
-    divergence in that layer's learned features.
+    CKA measures centered sample geometry. Layer flags are descriptive heuristics.
     """
 
     def __init__(self, num_samples: int = 256, batch_size: int = 32) -> None:
@@ -53,28 +52,41 @@ class CKAAnalyzer:
         Returns:
             CKA similarity score in [0, 1].
         """
-        assert X.shape[0] == Y.shape[0], f"Sample counts must match: {X.shape[0]} vs {Y.shape[0]}"
+        if X.ndim != 2 or Y.ndim != 2 or X.shape[0] != Y.shape[0]:
+            raise ValueError("Sample counts must match in two aligned activation matrices")
+        if X.shape[0] < 2 or min(X.shape[1], Y.shape[1]) == 0:
+            raise ValueError("CKA requires two or more samples and nonempty features")
 
-        # Center both matrices (subtract column means)
-        X = X - X.mean(dim=0, keepdim=True)
-        Y = Y - Y.mean(dim=0, keepdim=True)
+        def centered(values: torch.Tensor) -> torch.Tensor:
+            values = values.cpu().double() if values.device.type == "mps" else values.double()
+            if not torch.isfinite(values).all():
+                raise ValueError("CKA requires finite activations")
+            scale = values.abs().max()
+            if scale > 0:
+                values = values / scale
+            values = values - values[0]
+            values = values - values.mean(dim=0)
+            scale = values.abs().max()
+            if scale == 0:
+                raise ValueError("CKA is undefined for constant activations")
+            return values / scale
 
-        # HSIC via cross-covariance formulation
-        # HSIC(X, Y) proportional to ||X^T Y||_F^2
-        hsic_xy = torch.norm(X.T @ Y, p="fro").pow(2)
-        hsic_xx = torch.norm(X.T @ X, p="fro").pow(2)
-        hsic_yy = torch.norm(Y.T @ Y, p="fro").pow(2)
-
-        denom = torch.sqrt(hsic_xx * hsic_yy)
-        if denom.item() < 1e-10:
-            return 0.0
-        return float((hsic_xy / denom).item())
+        x, y = centered(X), centered(Y)
+        if x.shape[0] <= min(x.shape[1], y.shape[1]):
+            k, l = x @ x.T, y @ y.T
+            score = (k / k.norm() * (l / l.norm())).sum()
+        else:
+            score = (x.T @ y).norm().square() / ((x.T @ x).norm() * (y.T @ y).norm())
+        return float(score.clamp(0, 1))
 
     def collect_hidden_states(
         self,
         model: AnalysisModel,
         texts: list[str],
         device: str,
+        *,
+        aligned_tokens: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
+        record_tokens: bool = False,
     ) -> dict[int, torch.Tensor]:
         """Collect hidden states from all layers, mean-pooled over sequence length.
 
@@ -100,6 +112,28 @@ class CKAAnalyzer:
             input_ids = encodings["input_ids"].to(device)
             attention_mask = encodings["attention_mask"].to(device)
 
+            if (
+                input_ids.ndim != 2
+                or input_ids.shape != attention_mask.shape
+                or input_ids.shape[0] != len(batch_texts)
+            ):
+                raise ValueError("Invalid sample/token alignment in tokenizer output")
+            if (
+                not ((attention_mask == 0) | (attention_mask == 1)).all()
+                or not attention_mask.any(dim=1).all()
+            ):
+                raise ValueError("Attention masks must select tokens for every sample")
+            if aligned_tokens is not None:
+                current = (input_ids.detach().cpu(), attention_mask.detach().cpu())
+                if record_tokens:
+                    aligned_tokens.append(current)
+                elif not all(
+                    torch.equal(a, b)
+                    for a, b in zip(
+                        current, aligned_tokens[batch_start // self.batch_size], strict=True
+                    )
+                ):
+                    raise ValueError("Token IDs or attention masks differ across aligned samples")
             # Use AnalysisModel's hook-based hidden state collection
             hidden_states = model.get_hidden_states(input_ids, attention_mask=attention_mask)
 
@@ -108,6 +142,10 @@ class CKAAnalyzer:
 
             for layer_idx, states in hidden_states.items():
                 # states shape: (batch, seq_len, hidden_dim)
+                if states.ndim != 3 or states.shape[:2] != input_ids.shape:
+                    raise ValueError(
+                        "Hidden states must align with the input batch and token positions"
+                    )
                 masked_states = states * mask_expanded
                 token_counts = mask_expanded.sum(dim=1).clamp(min=1)  # (batch, 1)
                 pooled = masked_states.sum(dim=1) / token_counts  # (batch, hidden_dim)
@@ -147,11 +185,14 @@ class CKAAnalyzer:
 
         logger.info("Collecting hidden states from base model (%d samples)...", len(texts))
         base_device = resolve_model_device(base_model)
-        base_states = self.collect_hidden_states(base_model, texts, base_device)
+        tokens: list[tuple[torch.Tensor, torch.Tensor]] = []
+        base_states = self.collect_hidden_states(
+            base_model, texts, base_device, aligned_tokens=tokens, record_tokens=True
+        )
 
         logger.info("Collecting hidden states from fine-tuned model...")
         ft_device = resolve_model_device(ft_model)
-        ft_states = self.collect_hidden_states(ft_model, texts, ft_device)
+        ft_states = self.collect_hidden_states(ft_model, texts, ft_device, aligned_tokens=tokens)
 
         per_layer_cka: dict[str, float] = {}
         common_layers = sorted(set(base_states.keys()) & set(ft_states.keys()))
@@ -160,9 +201,7 @@ class CKAAnalyzer:
             base_act = base_states[layer_idx]
             ft_act = ft_states[layer_idx]
 
-            # Ensure same sample count (should be, but guard)
-            n = min(base_act.shape[0], ft_act.shape[0])
-            cka_score = self.linear_cka(base_act[:n], ft_act[:n])
+            cka_score = self.linear_cka(base_act, ft_act)
             per_layer_cka[f"layer_{layer_idx}"] = cka_score
 
         if not per_layer_cka:

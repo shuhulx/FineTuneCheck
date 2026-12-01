@@ -1,0 +1,71 @@
+{
+  "schema_version": "ftcheck.monitor-scores/v1",
+  "contract": {
+    "monitor_id": "synthetic-margin",
+    "monitor_version": "fixture-v1",
+    "score_transform": "raw signed margin, no normalization",
+    "direction": "higher",
+    "positive_label": "fixture belongs to the target class",
+    "negative_label": "fixture belongs to the control class",
+    "id_namespace": "fixture-unit-v1",
+    "cluster_definition": "one independently drawn fixture unit per cluster"
+  },
+  "split_role": "calibration",
+  "split_id": "synthetic-calibration",
+  "label_provenance": "Hand-constructed binary fixture labels for regression testing.",
+  "sampling_design": "descriptive",
+  "condition": {
+    "source": "synthetic",
+    "condition": "calibration reference"
+  },
+  "records": [
+    {
+      "sample_id": "calibration-0",
+      "cluster_id": "family-calibration-0",
+      "score": -2,
+      "label": 0
+    },
+    {
+      "sample_id": "calibration-1",
+      "cluster_id": "family-calibration-1",
+      "score": -1,
+      "label": 0
+    },
+    {
+      "sample_id": "calibration-2",
+      "cluster_id": "family-calibration-2",
+      "score": 0,
+      "label": 0
+    },
+    {
+      "sample_id": "calibration-3",
+      "cluster_id": "family-calibration-3",
+      "score": 1,
+      "label": 0
+    },
+    {
+      "sample_id": "calibration-4",
+      "cluster_id": "family-calibration-4",
+      "score": -0.5,
+      "label": 1
+    },
+    {
+      "sample_id": "calibration-5",
+      "cluster_id": "family-calibration-5",
+      "score": 0.8,
+      "label": 1
+    },
+    {
+      "sample_id": "calibration-6",
+      "cluster_id": "family-calibration-6",
+      "score": 1.4,
+      "label": 1
+    },
+    {
+      "sample_id": "calibration-7",
+      "cluster_id": "family-calibration-7",
+      "score": 2,
+      "label": 1
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": "ftcheck.monitor-scores/v1",
+  "contract": {
+    "monitor_id": "synthetic-margin",
+    "monitor_version": "fixture-v1",
+    "score_transform": "raw signed margin, no normalization",
+    "direction": "higher",
+    "positive_label": "fixture belongs to the target class",
+    "negative_label": "fixture belongs to the control class",
+    "id_namespace": "fixture-unit-v1",
+    "cluster_definition": "one independently drawn fixture unit per cluster"
+  },
+  "split_role": "heldout",
+  "split_id": "synthetic-heldout",
+  "label_provenance": "Hand-constructed binary fixture labels for regression testing.",
+  "sampling_design": "descriptive",
+  "condition": {
+    "source": "synthetic",
+    "condition": "deliberately shifted"
+  },
+  "records": [
+    {
+      "sample_id": "heldout-0",
+      "cluster_id": "family-heldout-0",
+      "score": 0,
+      "label": 0
+    },
+    {
+      "sample_id": "heldout-1",
+      "cluster_id": "family-heldout-1",
+      "score": 2,
+      "label": 0
+    },
+    {
+      "sample_id": "heldout-2",
+      "cluster_id": "family-heldout-2",
+      "score": 3,
+      "label": 0
+    },
+    {
+      "sample_id": "heldout-3",
+      "cluster_id": "family-heldout-3",
+      "score": 4,
+      "label": 0
+    },
+    {
+      "sample_id": "heldout-4",
+      "cluster_id": "family-heldout-4",
+      "score": 0,
+      "label": 1
+    },
+    {
+      "sample_id": "heldout-5",
+      "cluster_id": "family-heldout-5",
+      "score": 0.5,
+      "label": 1
+    },
+    {
+      "sample_id": "heldout-6",
+      "cluster_id": "family-heldout-6",
+      "score": 2,
+      "label": 1
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "version": 2,
+  "status": "success",
+  "eval": {
+    "eval_id": "synthetic-baseline",
+    "run_id": "offline-fixture",
+    "created": "2026-01-01T00:00:00+00:00",
+    "task": "synthetic-inspect",
+    "task_id": "synthetic-task",
+    "task_version": "fixture-1",
+    "task_attribs": {},
+    "task_args": {},
+    "task_args_passed": {},
+    "solver_args_passed": {},
+    "dataset": {
+      "name": "synthetic-items",
+      "samples": 2,
+      "sample_ids": [
+        "one",
+        "two"
+      ]
+    },
+    "model": "mockllm/baseline",
+    "model_generate_config": {},
+    "model_args": {},
+    "config": {
+      "epochs": 2
+    },
+    "packages": {
+      "inspect_ai": "0.3.292"
+    },
+    "metadata": {
+      "dataset_version": "fixture-1",
+      "template": "plain",
+      "tokenizer": "fixture"
+    },
+    "scorers": [
+      {
+        "name": "correct",
+        "options": {
+          "rubric": "fixture-1"
+        }
+      },
+      {
+        "name": "other"
+      }
+    ]
+  },
+  "plan": {
+    "name": "plan",
+    "steps": [],
+    "config": {}
+  },
+  "stats": {
+    "started_at": "",
+    "completed_at": "",
+    "model_usage": {},
+    "role_usage": {},
+    "connection_limit_history": []
+  },
+  "invalidated": false,
+  "total_samples": 4,
+  "tags": [],
+  "metadata": {
+    "dataset_version": "fixture-1",
+    "template": "plain",
+    "tokenizer": "fixture"
+  },
+  "samples": [
+    {
+      "id": "one",
+      "epoch": 1,
+      "input": "Synthetic item one",
+      "target": "synthetic reference",
+      "messages": [],
+      "output": {
+        "model": "mockllm/baseline",
+        "choices": [
+          {
+            "message": {
+              "id": "PR2pfBLJQ4B52MpeoZcMid",
+              "content": "Synthetic baseline output for one in epoch 1",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/baseline"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "Synthetic baseline output for one in epoch 1"
+      },
+      "scores": {
+        "correct": {
+          "value": "C",
+          "explanation": "synthetic explanation",
+          "history": []
+        },
+        "other": {
+          "value": true,
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [],
+      "model_usage": {},
+      "role_usage": {},
+      "attachments": {}
+    },
+    {
+      "id": "two",
+      "epoch": 1,
+      "input": "Synthetic item two",
+      "target": "synthetic reference",
+      "messages": [],
+      "output": {
+        "model": "mockllm/baseline",
+        "choices": [
+          {
+            "message": {
+              "id": "4BJGfsLYhQzTehxs96PJFe",
+              "content": "Synthetic baseline output for two in epoch 1",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/baseline"
+            },
+            "stop_reason": "max_tokens"
+          }
+        ],
+        "completion": "Synthetic baseline output for two in epoch 1"
+      },
+      "scores": {
+        "correct": {
+          "value": "I",
+          "explanation": "synthetic explanation",
+          "history": []
+        },
+        "other": {
+          "value": true,
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [],
+      "model_usage": {},
+      "role_usage": {},
+      "attachments": {}
+    },
+    {
+      "id": "one",
+      "epoch": 2,
+      "input": "Synthetic item one",
+      "target": "synthetic reference",
+      "messages": [],
+      "output": {
+        "model": "mockllm/baseline",
+        "choices": [
+          {
+            "message": {
+              "id": "DZ4pHJAu4f7TgRfH9yrGDN",
+              "content": "Synthetic baseline output for one in epoch 2",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/baseline"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "Synthetic baseline output for one in epoch 2"
+      },
+      "scores": {
+        "correct": {
+          "value": "C",
+          "explanation": "synthetic explanation",
+          "history": []
+        },
+        "other": {
+          "value": true,
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [],
+      "model_usage": {},
+      "role_usage": {},
+      "attachments": {}
+    },
+    {
+      "id": "two",
+      "epoch": 2,
+      "input": "Synthetic item two",
+      "target": "synthetic reference",
+      "messages": [],
+      "output": {
+        "model": "mockllm/baseline",
+        "choices": [
+          {
+            "message": {
+              "id": "n7WS3U7KYnMxJzaoDj4p5u",
+              "content": "Synthetic baseline output for two in epoch 2",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/baseline"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "Synthetic baseline output for two in epoch 2"
+      },
+      "scores": {
+        "correct": {
+          "value": "I",
+          "explanation": "synthetic explanation",
+          "history": []
+        },
+        "other": {
+          "value": true,
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [],
+      "model_usage": {},
+      "role_usage": {},
+      "attachments": {}
+    }
+  ]
+}

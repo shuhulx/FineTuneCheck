@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this software and the independent sources for any data you use."
+title: FineTuneCheck
+authors:
+  - family-names: Razdan
+    given-names: Shuhul
+repository-code: "https://github.com/shuhulx/FineTuneCheck"
+license: Apache-2.0
+version: 3.0.0

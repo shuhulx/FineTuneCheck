@@ -1,0 +1,148 @@
+{
+  "base_model": "synthetic/base",
+  "base_scores": {
+    "demo": {
+      "category": "demo",
+      "error": null,
+      "expected_samples": 2,
+      "mean_score": 1.0,
+      "num_samples": 2,
+      "probe_digest": "synthetic-v1",
+      "provenance": {
+        "probe_version": "1"
+      },
+      "sample_scores": [],
+      "sample_verdicts": [
+        {
+          "details": {
+            "prompt": "Synthetic yes item 0",
+            "reference": "yes"
+          },
+          "error": null,
+          "explanation": "",
+          "judge_type": "strict",
+          "latency_ms": null,
+          "model_output": "yes",
+          "provenance": {},
+          "raw_judge_output": null,
+          "sample_id": "0",
+          "score": 1.0,
+          "status": "MEASURED",
+          "test_cases": []
+        },
+        {
+          "details": {
+            "prompt": "Synthetic yes item 1",
+            "reference": "yes"
+          },
+          "error": null,
+          "explanation": "",
+          "judge_type": "strict",
+          "latency_ms": null,
+          "model_output": "yes",
+          "provenance": {},
+          "raw_judge_output": null,
+          "sample_id": "1",
+          "score": 1.0,
+          "status": "MEASURED",
+          "test_cases": []
+        }
+      ],
+      "selected_sample_ids": [],
+      "status": "MEASURED",
+      "std_score": null
+    }
+  },
+  "concerns": [],
+  "deep_analysis": null,
+  "finetuned_model": "synthetic/candidate",
+  "forgetting": null,
+  "ft_scores": {
+    "demo": {
+      "category": "demo",
+      "error": null,
+      "expected_samples": 2,
+      "mean_score": 0.5,
+      "num_samples": 2,
+      "probe_digest": "synthetic-v1",
+      "provenance": {
+        "probe_version": "1"
+      },
+      "sample_scores": [],
+      "sample_verdicts": [
+        {
+          "details": {
+            "prompt": "Synthetic yes item 0",
+            "reference": "yes"
+          },
+          "error": null,
+          "explanation": "",
+          "judge_type": "strict",
+          "latency_ms": null,
+          "model_output": "YES",
+          "provenance": {},
+          "raw_judge_output": null,
+          "sample_id": "0",
+          "score": 0.0,
+          "status": "MEASURED",
+          "test_cases": []
+        },
+        {
+          "details": {
+            "prompt": "Synthetic yes item 1",
+            "reference": "yes"
+          },
+          "error": null,
+          "explanation": "",
+          "judge_type": "strict",
+          "latency_ms": null,
+          "model_output": "yes",
+          "provenance": {},
+          "raw_judge_output": null,
+          "sample_id": "1",
+          "score": 1.0,
+          "status": "MEASURED",
+          "test_cases": []
+        }
+      ],
+      "selected_sample_ids": [],
+      "status": "MEASURED",
+      "std_score": null
+    }
+  },
+  "judge_provenance": {
+    "scorer": "strict",
+    "version": "1"
+  },
+  "metric_schema_version": "2.0.0",
+  "package_version": "2.0.2",
+  "probe_digest": null,
+  "provenance": {
+    "generation": {
+      "mode": "fixture"
+    },
+    "inference_backend": "synthetic",
+    "scoring_rules": "strict",
+    "selected_samples": {
+      "demo": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "recommendations": [],
+  "result_schema_version": "2.0.0",
+  "roi_component_values": {},
+  "roi_component_weights": {},
+  "roi_coverage": 0.0,
+  "roi_formula_version": "roi-v2",
+  "roi_score": null,
+  "safety_smoke": null,
+  "summary": "",
+  "target_delta_intervals_95": {},
+  "target_improvement": null,
+  "target_improvements": {},
+  "target_task": null,
+  "target_tasks": [],
+  "verdict": "INSUFFICIENT_EVIDENCE"
+}

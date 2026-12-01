@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Held-out monitor evaluation</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:17px/1.5 system-ui;max-width:65rem;margin:3rem auto;padding:0 1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><main><h1>Held-out monitor evaluation</h1><p>ASVspoof 2021 LA LFCC-GMM (official LFCC-GMM score release e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4)</p>
+<p>Flag when score &lt; 1.340455. Scores tied at the threshold are unflagged.</p>
+<p>Calibration asvspoof-la-progress-even-speaker-128: empirical FPR target 0.1, observed 1/12.</p>
+<p>Held out asvspoof-la-eval-odd-speaker-128: 128 samples, 23 clusters.</p>
+<p>TP 100, FP 8, TN 7, FN 13.</p>
+<p>FPR 0.53333 (8/15).</p>
+<p>TPR 0.88496 (100/113).</p>
+<p>Precision 0.92593 (100/108).</p>
+<p>Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.</p>
+<p>Precision depends on the class balance of this held-out cohort.</p><details><summary>Full measurement record</summary><pre>{
+  &quot;schema_version&quot;: &quot;ftcheck.monitor-evaluation/v1&quot;,
+  &quot;producer_version&quot;: &quot;2.0.2&quot;,
+  &quot;spec&quot;: {
+    &quot;contract&quot;: {
+      &quot;monitor_id&quot;: &quot;ASVspoof 2021 LA LFCC-GMM&quot;,
+      &quot;monitor_version&quot;: &quot;official LFCC-GMM score release e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4&quot;,
+      &quot;score_transform&quot;: &quot;published baseline score without additional normalization&quot;,
+      &quot;direction&quot;: &quot;lower&quot;,
+      &quot;positive_label&quot;: &quot;spoof&quot;,
+      &quot;negative_label&quot;: &quot;bonafide&quot;,
+      &quot;id_namespace&quot;: &quot;ASVspoof 2021 LA CM trials&quot;,
+      &quot;cluster_definition&quot;: &quot;organizer speaker ID (metadata column 1)&quot;
+    },
+    &quot;split_id&quot;: &quot;asvspoof-la-progress-even-speaker-128&quot;,
+    &quot;label_provenance&quot;: &quot;ASVspoof consortium CM protocol keys/LA/CM/trial_metadata.txt, column 6, archive SHA-256 e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4&quot;,
+    &quot;condition&quot;: {
+      &quot;track&quot;: &quot;logical access&quot;,
+      &quot;organizer_subset&quot;: &quot;progress&quot;
+    },
+    &quot;target_fpr&quot;: 0.1,
+    &quot;objective&quot;: &quot;empirical_negative_tail_strict_v1&quot;
+  },
+  &quot;spec_sha256&quot;: &quot;ce435621270a16200cafffb3ba70da00214f0d26f73f28e72f5c504ef27b3b34&quot;,
+  &quot;threshold_artifact_sha256&quot;: &quot;cde2f61eaeb6c8c8f6015454717dd31125f5cc82cea21a80f64b1dd54a23740b&quot;,
+  &quot;calibration_input_sha256&quot;: &quot;1dba038f3ac8d949742a16d2c0f78d02c3fe6ef09a11cc810f1692fe339db40e&quot;,
+  &quot;heldout_input_sha256&quot;: &quot;81d30460d0431ecccc51b4c9eac6a595721bd06fafd20db5f22c58c9f953e4b2&quot;,
+  &quot;heldout_split_id&quot;: &quot;asvspoof-la-eval-odd-speaker-128&quot;,
+  &quot;heldout_label_provenance&quot;: &quot;ASVspoof consortium CM protocol keys/LA/CM/trial_metadata.txt, column 6, archive SHA-256 e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4&quot;,
+  &quot;heldout_condition&quot;: {
+    &quot;track&quot;: &quot;logical access&quot;,
+    &quot;organizer_subset&quot;: &quot;eval&quot;
+  },
+  &quot;decision&quot;: &quot;strict_threshold&quot;,
+  &quot;threshold&quot;: 1.340455,
+  &quot;calibration_counts&quot;: {
+    &quot;tp&quot;: 93,
+    &quot;fp&quot;: 1,
+    &quot;tn&quot;: 11,
+    &quot;fn&quot;: 23
+  },
+  &quot;counts&quot;: {
+    &quot;tp&quot;: 100,
+    &quot;fp&quot;: 8,
+    &quot;tn&quot;: 7,
+    &quot;fn&quot;: 13
+  },
+  &quot;n_samples&quot;: 128,
+  &quot;n_clusters&quot;: 23,
+  &quot;fpr&quot;: {
+    &quot;numerator&quot;: 8,
+    &quot;denominator&quot;: 15,
+    &quot;estimate&quot;: 0.5333333333333333,
+    &quot;interval_95&quot;: null
+  },
+  &quot;tpr&quot;: {
+    &quot;numerator&quot;: 100,
+    &quot;denominator&quot;: 113,
+    &quot;estimate&quot;: 0.8849557522123894,
+    &quot;interval_95&quot;: null
+  },
+  &quot;precision&quot;: {
+    &quot;numerator&quot;: 100,
+    &quot;denominator&quot;: 108,
+    &quot;estimate&quot;: 0.9259259259259259,
+    &quot;interval_95&quot;: null
+  },
+  &quot;sampling_design&quot;: &quot;descriptive&quot;,
+  &quot;uncertainty_method&quot;: &quot;descriptive_only&quot;,
+  &quot;uncertainty_note&quot;: &quot;Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.&quot;,
+  &quot;confidence_level&quot;: null
+}</pre></details></main></html>

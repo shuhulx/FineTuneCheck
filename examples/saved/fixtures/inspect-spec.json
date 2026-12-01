@@ -1,0 +1,17 @@
+{
+  "task": "synthetic-inspect",
+  "scorer": "correct",
+  "score_range": [
+    0,
+    1
+  ],
+  "available_pairs": true,
+  "arms": {
+    "baseline": {
+      "format": "inspect"
+    },
+    "candidate": {
+      "format": "inspect"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "split_id": "synthetic-heldout",
+  "id_namespace": "fixture-unit-v1",
+  "positive_label": "fixture belongs to the target class",
+  "negative_label": "fixture belongs to the control class",
+  "schema_version": "ftcheck.reference-labels/v1",
+  "label_provenance": "Predetermined synthetic class assignments independent of example decision rules; no human annotations.",
+  "cluster_definition": "one independently drawn fixture unit per cluster",
+  "sampling_design": "descriptive",
+  "records": [
+    {
+      "sample_id": "heldout-0",
+      "label": 0,
+      "cluster_id": "family-heldout-0",
+      "groups": {
+        "domain": "alpha"
+      }
+    },
+    {
+      "sample_id": "heldout-1",
+      "label": 0,
+      "cluster_id": "family-heldout-1",
+      "groups": {
+        "domain": "alpha"
+      }
+    },
+    {
+      "sample_id": "heldout-2",
+      "label": 0,
+      "cluster_id": "family-heldout-2",
+      "groups": {
+        "domain": "alpha"
+      }
+    },
+    {
+      "sample_id": "heldout-3",
+      "label": 0,
+      "cluster_id": "family-heldout-3",
+      "groups": {
+        "domain": "beta"
+      }
+    },
+    {
+      "sample_id": "heldout-4",
+      "label": 1,
+      "cluster_id": "family-heldout-4",
+      "groups": {
+        "domain": "beta"
+      }
+    },
+    {
+      "sample_id": "heldout-5",
+      "label": 1,
+      "cluster_id": "family-heldout-5",
+      "groups": {
+        "domain": "beta"
+      }
+    },
+    {
+      "sample_id": "heldout-6",
+      "label": 1,
+      "cluster_id": "family-heldout-6",
+      "groups": {}
+    }
+  ]
+}

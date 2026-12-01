@@ -52,15 +52,15 @@ class TestLinearCKA:
         """CKA should raise when sample counts differ."""
         X = torch.randn(50, 64)
         Y = torch.randn(100, 64)
-        with pytest.raises(AssertionError, match="Sample counts"):
+        with pytest.raises(ValueError, match="Sample counts"):
             CKAAnalyzer.linear_cka(X, Y)
 
     def test_linear_cka_zero_matrix(self):
-        """CKA with zero matrix should return 0.0."""
+        """A constant representation has no centered geometry."""
         X = torch.zeros(100, 64)
         Y = torch.randn(100, 64)
-        score = CKAAnalyzer.linear_cka(X, Y)
-        assert score == 0.0
+        with pytest.raises(ValueError, match="constant"):
+            CKAAnalyzer.linear_cka(X, Y)
 
     def test_linear_cka_symmetry(self):
         """CKA(X, Y) should equal CKA(Y, X)."""

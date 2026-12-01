@@ -367,7 +367,7 @@ def create_backend(
     use_device_map_auto = device == "auto" and resolved_device != "cpu"
     dtype = _dtype_for_device(resolved_device)
     load_kwargs = {
-        "torch_dtype": dtype,
+        "dtype": dtype,
         "device_map": "auto" if use_device_map_auto else None,
     }
 

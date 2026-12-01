@@ -5,46 +5,49 @@ build-backend = "hatchling.build"
 [project]
 name = "finetunecheck"
 dynamic = ["version"]
-description = "Compare base and fine-tuned language models, catch regressions, and inspect the results behind every score."
+description = "Compare saved model evaluations, audit behavioural regressions and measure monitor reliability."
 readme = "README.md"
 license = "Apache-2.0"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Shuhul Razdan", email = "shuhul.aiml@gmail.com" }]
-keywords = ["llm", "fine-tuning", "evaluation", "forgetting", "catastrophic-forgetting", "model-comparison", "lora", "peft", "deep-learning", "transformers"]
+keywords = ["llm", "fine-tuning", "evaluation", "forgetting", "catastrophic-forgetting", "model-comparison", "monitoring", "paired-evaluation", "inspect-ai", "judge-reliability"]
 classifiers = [
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
+    "filelock>=4.3.2",
     "pydantic>=2.0,<3.0",
     "typer>=0.12",
     "rich>=13.0",
     "plotly>=5.18",
     "jinja2>=3.1",
-    "diskcache>=5.6",
     "pyyaml>=6.0",
     "rouge-score>=0.1",
 ]
 
 [project.optional-dependencies]
-inference = ["torch>=2.0,<3.0", "transformers>=4.40,<5.0", "peft>=0.10"]
+inspect = ["inspect-ai==0.3.292"]
+inference = ["torch>=2.6,<3.0", "transformers>=5.20.2,<6", "peft>=0.21.3", "accelerate>=1.15,<2"]
 deep = [
-    "torch>=2.0,<3.0",
-    "transformers>=4.40,<5.0",
-    "peft>=0.10",
+    "torch>=2.6,<3.0",
+    "transformers>=5.20.2,<6",
+    "peft>=0.21.3",
+    "accelerate>=1.15,<2",
     "scipy>=1.11",
     "numpy>=1.24",
 ]
 vllm = ["vllm>=0.4"]
 gguf = ["llama-cpp-python>=0.2"]
-mcp = ["mcp>=1.26,<2.0"]
+mcp = ["mcp>=1.30,<2.0"]
 api-judge = ["anthropic>=0.25", "openai>=1.0"]
 dev = [
     "build>=1.2",
@@ -57,41 +60,42 @@ dev = [
     "ruff==0.16.4",
 ]
 all = [
-    "torch>=2.0,<3.0",
-    "transformers>=4.40,<5.0",
-    "peft>=0.10",
+    "torch>=2.6,<3.0",
+    "transformers>=5.20.2,<6",
+    "peft>=0.21.3",
+    "accelerate>=1.15,<2",
     "scipy>=1.11",
     "numpy>=1.24",
     "vllm>=0.4",
     "llama-cpp-python>=0.2",
-    "mcp>=1.26,<2.0",
+    "mcp>=1.30,<2.0",
     "anthropic>=0.25",
     "openai>=1.0",
 ]
 
 [project.urls]
-Homepage = "https://github.com/shuhulx/finetunecheck"
-Repository = "https://github.com/shuhulx/finetunecheck"
-Issues = "https://github.com/shuhulx/finetunecheck/issues"
-Changelog = "https://github.com/shuhulx/finetunecheck/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/shuhulx/FineTuneCheck"
+Repository = "https://github.com/shuhulx/FineTuneCheck"
+Issues = "https://github.com/shuhulx/FineTuneCheck/issues"
+Changelog = "https://github.com/shuhulx/FineTuneCheck/blob/main/CHANGELOG.md"
 
 [project.scripts]
 ftcheck = "finetunecheck.cli:app"
 
 [tool.hatch.build]
 exclude = [
-    "FineTuneCheck_PROJECT_SPEC.md",
-    ".claude/",
     ".DS_Store",
-    "tests/",
-    "examples/",
     "output/",
     "dist/",
     ".venv*/",
     ".coverage",
+    ".hypothesis/",
     ".pytest_cache/",
     ".ruff_cache/",
 ]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples", "/docs", "/scripts", "/pyproject.toml", "/README.md", "/LICENSE", "/CITATION.cff", "/CHANGELOG.md", "/RELEASE_NOTES.md", "/MIGRATION.md", "/VALIDATION.md", "/LIMITATIONS.md", "/CONTRIBUTING.md", "/SECURITY.md"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/finetunecheck"]
@@ -126,7 +130,7 @@ omit = ["tests/*"]
 
 [tool.pyright]
 include = ["src/finetunecheck"]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 pythonPlatform = "All"
 typeCheckingMode = "basic"
 reportMissingImports = false

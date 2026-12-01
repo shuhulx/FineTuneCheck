@@ -1,0 +1,72 @@
+{
+  "schema_version": "ftcheck.monitor-evaluation/v1",
+  "producer_version": "2.0.2",
+  "spec": {
+    "contract": {
+      "monitor_id": "ASVspoof 2021 LA LFCC-GMM",
+      "monitor_version": "official LFCC-GMM score release e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4",
+      "score_transform": "published baseline score without additional normalization",
+      "direction": "lower",
+      "positive_label": "spoof",
+      "negative_label": "bonafide",
+      "id_namespace": "ASVspoof 2021 LA CM trials",
+      "cluster_definition": "organizer speaker ID (metadata column 1)"
+    },
+    "split_id": "asvspoof-la-progress-even-speaker-128",
+    "label_provenance": "ASVspoof consortium CM protocol keys/LA/CM/trial_metadata.txt, column 6, archive SHA-256 e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4",
+    "condition": {
+      "track": "logical access",
+      "organizer_subset": "progress"
+    },
+    "target_fpr": 0.1,
+    "objective": "empirical_negative_tail_strict_v1"
+  },
+  "spec_sha256": "ce435621270a16200cafffb3ba70da00214f0d26f73f28e72f5c504ef27b3b34",
+  "threshold_artifact_sha256": "cde2f61eaeb6c8c8f6015454717dd31125f5cc82cea21a80f64b1dd54a23740b",
+  "calibration_input_sha256": "1dba038f3ac8d949742a16d2c0f78d02c3fe6ef09a11cc810f1692fe339db40e",
+  "heldout_input_sha256": "81d30460d0431ecccc51b4c9eac6a595721bd06fafd20db5f22c58c9f953e4b2",
+  "heldout_split_id": "asvspoof-la-eval-odd-speaker-128",
+  "heldout_label_provenance": "ASVspoof consortium CM protocol keys/LA/CM/trial_metadata.txt, column 6, archive SHA-256 e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4",
+  "heldout_condition": {
+    "track": "logical access",
+    "organizer_subset": "eval"
+  },
+  "decision": "strict_threshold",
+  "threshold": 1.340455,
+  "calibration_counts": {
+    "tp": 93,
+    "fp": 1,
+    "tn": 11,
+    "fn": 23
+  },
+  "counts": {
+    "tp": 100,
+    "fp": 8,
+    "tn": 7,
+    "fn": 13
+  },
+  "n_samples": 128,
+  "n_clusters": 23,
+  "fpr": {
+    "numerator": 8,
+    "denominator": 15,
+    "estimate": 0.5333333333333333,
+    "interval_95": null
+  },
+  "tpr": {
+    "numerator": 100,
+    "denominator": 113,
+    "estimate": 0.8849557522123894,
+    "interval_95": null
+  },
+  "precision": {
+    "numerator": 100,
+    "denominator": 108,
+    "estimate": 0.9259259259259259,
+    "interval_95": null
+  },
+  "sampling_design": "descriptive",
+  "uncertainty_method": "descriptive_only",
+  "uncertainty_note": "Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.",
+  "confidence_level": null
+}

@@ -1,0 +1,139 @@
+{
+  "artifacts": [
+    {
+      "location": "weights.json",
+      "role": "structural",
+      "schema_version": "mergelens.precise.v1",
+      "sha256": "458364acca70e67b3677036fa50392ac723cca70e874b3ca9027ac7616698748"
+    },
+    {
+      "location": "ledger.json",
+      "role": "behavioural",
+      "schema_version": "finetunecheck.saved-comparison.v1",
+      "sha256": "87140fe72bd70e3f9249b29114e1372efe1ff923ea3ca1912234ffa3db6f44e8"
+    },
+    {
+      "location": "native.json",
+      "role": "baseline_log",
+      "schema_version": "finetunecheck.native/2.0.0",
+      "sha256": "085d743be28e0ba5ca8865547072a4a0b64897e21456339eaac05dd2c998d68e"
+    },
+    {
+      "location": "native.json",
+      "role": "candidate_log",
+      "schema_version": "finetunecheck.native/2.0.0",
+      "sha256": "085d743be28e0ba5ca8865547072a4a0b64897e21456339eaac05dd2c998d68e"
+    }
+  ],
+  "schema_version": "research-bundle.v1",
+  "specification": {
+    "analysis": {
+      "assume_independent": false,
+      "available_pairs": false,
+      "confidence": 0.95,
+      "direction": "higher",
+      "independent_unit": "sample",
+      "margin": 0.0,
+      "missing_scenarios": [],
+      "pairing_keys": [
+        "task",
+        "task_version",
+        "dataset",
+        "dataset_version",
+        "sample_id",
+        "epoch",
+        "condition",
+        "scorer"
+      ],
+      "purpose": "system",
+      "resolved_roster": [
+        {
+          "cluster_id": "1",
+          "condition": "",
+          "dataset": "demo",
+          "dataset_version": "synthetic-v1",
+          "epoch": 1,
+          "sample_id": "1",
+          "scorer": "strict",
+          "task": "demo",
+          "task_version": "1"
+        },
+        {
+          "cluster_id": "0",
+          "condition": "",
+          "dataset": "demo",
+          "dataset_version": "synthetic-v1",
+          "epoch": 1,
+          "sample_id": "0",
+          "scorer": "strict",
+          "task": "demo",
+          "task_version": "1"
+        }
+      ],
+      "resolved_scorer": "strict",
+      "roster": null,
+      "score_range": [
+        0.0,
+        1.0
+      ],
+      "scorer": null,
+      "task": null
+    },
+    "arms": {
+      "baseline": {
+        "format": "native",
+        "role": "baseline",
+        "settings": {
+          "dataset": "demo",
+          "dataset_version": "synthetic-v1",
+          "evaluation": {
+            "backend": "synthetic",
+            "scoring_rules": "strict"
+          },
+          "generation": {
+            "mode": "fixture"
+          },
+          "judge": {
+            "scorer": "strict",
+            "version": "1"
+          },
+          "task": "demo",
+          "task_version": "1",
+          "template": null,
+          "tokenizer": null
+        },
+        "source_arm": "base",
+        "weight_content_sha256": "08c54c1ba30cf835b7a789fd6e8296d0b6721e4293346e84f6061dc48cc7d9af"
+      },
+      "candidate": {
+        "format": "native",
+        "role": "candidate",
+        "settings": {
+          "dataset": "demo",
+          "dataset_version": "synthetic-v1",
+          "evaluation": {
+            "backend": "synthetic",
+            "scoring_rules": "strict"
+          },
+          "generation": {
+            "mode": "fixture"
+          },
+          "judge": {
+            "scorer": "strict",
+            "version": "1"
+          },
+          "task": "demo",
+          "task_version": "1",
+          "template": null,
+          "tokenizer": null
+        },
+        "source_arm": "ft",
+        "weight_content_sha256": "634a6b486996f26c7f8dfc48133a8e3c906db3e21a64ce1b3c48adf29a4b0e37"
+      }
+    },
+    "behavioural_measurement": "finetunecheck.saved-comparison.v1",
+    "schema_version": "finetunecheck.study-spec.v1",
+    "structural_measurement": "mergelens.precise.v1"
+  },
+  "specification_sha256": "6a15ba9d1ba61b9d592d6e19fcb896fb46a4012b63fccef81993a6826da0180c"
+}

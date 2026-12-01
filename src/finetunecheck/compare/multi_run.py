@@ -156,28 +156,33 @@ class MultiRunComparator:
             raise ValueError(
                 f"Run {first_name!r} lacks a probe digest and cannot be compared safely"
             )
-        expected = {
-            "base_model": first.base_model,
-            "probe_digest": first.probe_digest,
-            "judge_provenance": first.judge_provenance,
-            "target_tasks": first.target_tasks,
-            "result_schema_version": first.result_schema_version,
-            "metric_schema_version": first.metric_schema_version,
-        }
-        if first.base_model != base_model:
-            raise ValueError(
-                f"Comparison base {base_model!r} does not match run {first_name!r} base "
-                f"{first.base_model!r}"
-            )
-        for name, result in run_results.items():
-            actual = {
+
+        def protocol(result: EvalResults) -> dict:
+            return {
                 "base_model": result.base_model,
                 "probe_digest": result.probe_digest,
                 "judge_provenance": result.judge_provenance,
                 "target_tasks": result.target_tasks,
                 "result_schema_version": result.result_schema_version,
                 "metric_schema_version": result.metric_schema_version,
+                "roi_formula_version": result.roi_formula_version,
+                "roi_weights": result.roi_component_weights,
+                "generation": result.provenance.get("generation"),
+                "selected_samples": {
+                    category: score.selected_sample_ids
+                    for category, score in result.base_scores.items()
+                },
+                "scoring_rules": result.provenance.get("scoring_rules"),
             }
+
+        expected = protocol(first)
+        if first.base_model != base_model:
+            raise ValueError(
+                f"Comparison base {base_model!r} does not match run {first_name!r} base "
+                f"{first.base_model!r}"
+            )
+        for name, result in run_results.items():
+            actual = protocol(result)
             mismatches = [key for key in expected if actual[key] != expected[key]]
             if mismatches:
                 raise ValueError(

@@ -1,7 +1,6 @@
 # Contributing to FineTuneCheck
 
-Thanks for taking the time to help. Bug fixes, clearer docs, new probes, and careful test cases
-are all welcome.
+For a change to a metric or judge, include a small independently calculated example and specify which observations should be excluded. For a new probe, document its source, permission to redistribute, scoring rule and intended evaluation population.
 
 ## Development Setup
 
@@ -9,6 +8,7 @@ are all welcome.
 git clone https://github.com/shuhulx/finetunecheck.git
 cd finetunecheck
 pip install -e ".[dev,deep,mcp]"
+python -m pip install pre-commit
 pre-commit install
 ```
 

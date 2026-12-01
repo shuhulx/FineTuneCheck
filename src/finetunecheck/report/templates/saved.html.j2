@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Saved evaluation comparison</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;color:#18252b;max-width:80rem;padding:2rem;margin:auto}
+h1,h2{line-height:1.2}table{width:100%;border-collapse:collapse}th,td{vertical-align:top;text-align:left;border-bottom:1px solid #bbc7cc;padding:.6rem}
+pre,code,td{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#434f53}summary{cursor:pointer}
+.cols{display:grid;grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}
+details{border:1px solid #b3c0c5;padding:.65rem;margin:.5rem 0}h3{margin:.5rem 0}
+</style></head><body>
+<h1>Saved evaluation comparison</h1>
+<p>{{r.arms.baseline.settings.model}} → {{r.arms.candidate.settings.model}}</p>
+<p><b>{{r.statistics.status}}</b> · {{r.scorer}} · {{r.spec.direction}} is better · {{r.spec.purpose}} comparison</p>
+<h2>Overall result</h2>
+<p>{{r.statistics.estimand}} Independent unit: {{r.statistics.independent_unit}}. {{r.statistics.repeat_policy}}</p>
+<p>Mean effect: {{r.statistics.mean_effect if r.statistics.mean_effect is not none else 'unavailable'}} over {{r.statistics.scored_units}} identified scored units.
+{{'Available-pairs analysis requested.' if r.spec.available_pairs else 'Strict complete-pair analysis.'}}</p>
+<p>Sampling interval: {{r.statistics.interval if r.statistics.interval is not none else 'unavailable'}}.
+{{r.statistics.method}} Confidence {{r.statistics.confidence}}. Practical effect margin {{r.statistics.margin}}.</p>
+<p>Assumptions: {{r.statistics.assumptions}} {{r.statistics.judge_uncertainty}}</p>
+<p>Finite-cohort identification bounds: {{r.statistics.finite_cohort_bounds if r.statistics.finite_cohort_bounds is not none else 'unavailable'}}.</p>
+{% for msg in r.statistics.limitations %}<p>{{msg}}</p>{% endfor %}
+<h2>Missing-outcome sensitivity</h2><p>These are finite-roster bounds under the stated score ranges for unobserved outcomes. Measured scores stay fixed. {{r.statistics.missing_sensitivity.missingness_counts}}</p>
+{% for s in r.statistics.missing_sensitivity.scenarios %}<p>{{s.name}} · missing baseline {{s.baseline_range}} · missing candidate {{s.candidate_range}} · effect {{s.effect_bounds}} · {{s.finite_roster_conclusion}}</p>{% endfor %}
+<h2>Coverage</h2><ul>{% for key,value in r.coverage.items() %}<li>{{key|replace('_',' ')}}: {{value if value is not none else 'unknown'}}</li>{% endfor %}</ul>
+<p>Evaluation compatibility: {{r.compatibility.status}}. {{r.compatibility.interpretation}}</p>
+{% if r.compatibility.missing_protocol %}<p>Missing protocol evidence: {{r.compatibility.missing_protocol|join(', ')}}</p>{% endif %}
+{% if r.compatibility.conflicts %}<p>Protocol conflicts: {{r.compatibility.conflicts|join(', ')}}</p>{% endif %}
+<details><summary>Source artifacts and evaluation conditions</summary>
+{% for name,arm in r.arms.items() %}<h3>{{name}}</h3><pre>{{arm|tojson(indent=2)}}</pre>{% endfor %}
+<pre>{{r.compatibility.differences|tojson(indent=2)}}</pre></details>
+<h2>Paired evidence</h2><p>Raw delta is candidate minus baseline. Positive effect indicates improvement under the selected direction.</p>
+{% for row in r.ledger %}<details><summary>{{row.status}} · {{row.unit.task}} / {{row.unit.sample_id}} · epoch {{row.unit.epoch}} {{row.unit.condition}} · effect {{row.effect if row.effect is not none else 'unavailable'}}</summary>
+<p>Raw delta: {{row.delta if row.delta is not none else 'unavailable'}}. {{row.issues|join(', ')}}</p>
+<div class="cols">{% for side in ['baseline','candidate'] %}{% set item=row[side] %}<article><h3>{{side}}</h3>
+{% if item %}<p>{{item.status}} · score {{item.score if item.score is not none else 'unavailable'}} · truncated {{item.truncated if item.truncated is not none else 'unknown'}}</p>
+<b>Input</b><pre>{{item.prompt if item.prompt is not none else 'unrecorded'}}</pre>
+<b>Output</b><pre>{{item.output if item.output is not none else 'unrecorded'}}</pre>
+<p>{{item.explanation or ''}} {{item.error or ''}}</p><small>{{item.source_ref}}</small>{% else %}<p>No record</p>{% endif %}
+</article>{% endfor %}</div></details>{% endfor %}
+</body></html>

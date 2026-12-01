@@ -320,3 +320,18 @@ def test_deep_orchestrator_discloses_bundled_corpus_size_and_partial_errors(
     assert report.status == MeasurementStatus.ERROR
     assert report.component_status["spectral"].status == MeasurementStatus.ERROR
     assert "controlled spectral failure" in (report.component_status["spectral"].error or "")
+
+
+def test_calibration_counts_only_real_token_transitions():
+    model = TinyLM()
+    tokenizer = TinyTokenizer()
+    analyzer = CalibrationAnalyzer()
+    texts = ["one", "two three four"]
+    predictions = []
+    for side in ("left", "right"):
+        tokenizer.padding_side = side
+        confidence, correct = analyzer.collect_predictions(model, tokenizer, texts, "cpu")
+        assert len(confidence) == 6  # excludes BOS as a target, includes EOS
+        predictions.append((confidence, correct))
+    np.testing.assert_allclose(*[pair[0] for pair in predictions])
+    np.testing.assert_array_equal(*[pair[1] for pair in predictions])

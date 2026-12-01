@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- Compare native and Inspect logs by compound observation ID. Reports retain missingness, repeated observations, scorer identity and raw responses where available. Evaluate bounded missing outcomes and ordered checkpoint contrasts.
+- Freeze monitor thresholds on calibration data and measure class-specific held-out errors. Compare paired binary decisions and report judge abstentions and directional disagreement.
+- Apply versioned policies or re-score saved text without rerunning inference. Verify portable bundles that link paired behavioural evidence to a structurally measured checkpoint pair.
+- Require exact token and attention-mask alignment for model representation comparisons. Revise runner uncertainty, regression gates and failure handling. See the [measurement rules](VALIDATION.md).
+- Require Python 3.11 or newer. Core caches use JSON-only SQLite. Existing cached scores are recomputed. The optional inference stack uses Transformers 5. [Migration guide](MIGRATION.md)
+
 ## 2.0.2 — Download badge
 
 - Shows package downloads in the README

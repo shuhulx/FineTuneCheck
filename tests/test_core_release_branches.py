@@ -148,7 +148,6 @@ def test_cache_lifecycle_is_atomic_fail_closed_and_invalidatable(
         generation={"max_tokens": 1},
         inference_backend="fake",
         execution_policy={"executor": "none"},
-        adapter_relationship={"base_model_name_or_path": "base"},
     )
     score = CategoryScore(
         category="math",
@@ -176,14 +175,17 @@ def test_cache_lifecycle_is_atomic_fail_closed_and_invalidatable(
         assert cache.has(str(model), "math", 1) is True
         cache._cache.set(key, "not valid category JSON")
         assert cache.get(key) is None
-        assert key not in cache._cache
+        assert cache._cache.get(key) is None
 
-        cache._cache.set(key, {"pickle": "must never deserialize"})
-        monkeypatch.setattr(
-            "diskcache.core.pickle.load",
-            lambda *_args, **_kwargs: pytest.fail("pickle cache row was deserialized"),
-        )
-        assert cache.get(key) is None
+        # Legacy stores may contain objects. The JSON-only store never opens them.
+        legacy = tmp_path / "cache" / "cache.db"
+        legacy.write_bytes(b"opaque legacy data")
+        second = BaselineCache(str(tmp_path / "cache"))
+        try:
+            assert second.get(key) is None
+            assert legacy.read_bytes() == b"opaque legacy data"
+        finally:
+            second.close()
 
         mismatched = score.model_copy(update={"probe_digest": "wrong"})
         manifest_key = cache.get_key(manifest)
@@ -940,3 +942,42 @@ def test_mcp_call_tool_marks_handler_exceptions_as_protocol_errors(monkeypatch) 
     result = asyncio.run(server_module.call_tool("controlled", {}))
     assert result.isError is True
     assert "controlled" in result.content[0].text
+
+
+def test_sampling_or_separately_loaded_adapter_base_disables_cache():
+    args = dict(
+        model_path="org/model@" + "a" * 40,
+        probe_name="math",
+        probe_version="1",
+        probe_digest="abc",
+        selected_sample_ids=["1"],
+        judge={},
+        inference_backend="test",
+        execution_policy={},
+    )
+    assert build_cache_manifest(**args, generation={}).cacheable
+    assert not build_cache_manifest(**args, generation={"do_sample": True}).cacheable
+    assert not build_cache_manifest(
+        **args, generation={}, adapter_relationship={"base_model_name_or_path": "mutable-base"}
+    ).cacheable
+
+
+def test_cache_quota_and_cross_connection_repair(tmp_path):
+    from finetunecheck.eval.cache import _JSONStore
+
+    first = _JSONStore(tmp_path)
+    second = _JSONStore(tmp_path)
+    try:
+        first.limit = 6
+        first.set("a", "éé")
+        first.set("b", "123")
+        assert second.get("a") is None  # Four UTF-8 bytes plus three exceed the quota.
+        old = first.get("b")
+        second.set("b", "new")
+        first.discard_value("b", old)
+        assert second.get("b") == "new"
+        first.set("b", "oversized")
+        assert second.get("b") is None
+    finally:
+        first.close()
+        second.close()

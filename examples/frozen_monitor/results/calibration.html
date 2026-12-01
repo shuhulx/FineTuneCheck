@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Frozen monitor threshold</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:17px/1.5 system-ui;max-width:65rem;margin:3rem auto;padding:0 1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><main><h1>Frozen monitor threshold</h1><p>synthetic-margin (fixture-v1)</p>
+<p>Flag when score &gt; 0.0. Scores tied at the threshold are unflagged.</p>
+<p>Calibration synthetic-calibration: empirical FPR target 0.25, observed 1/4.</p><details><summary>Full measurement record</summary><pre>{
+  &quot;schema_version&quot;: &quot;ftcheck.monitor-threshold/v1&quot;,
+  &quot;producer_version&quot;: &quot;2.0.2&quot;,
+  &quot;spec&quot;: {
+    &quot;contract&quot;: {
+      &quot;monitor_id&quot;: &quot;synthetic-margin&quot;,
+      &quot;monitor_version&quot;: &quot;fixture-v1&quot;,
+      &quot;score_transform&quot;: &quot;raw signed margin, no normalization&quot;,
+      &quot;direction&quot;: &quot;higher&quot;,
+      &quot;positive_label&quot;: &quot;fixture belongs to the target class&quot;,
+      &quot;negative_label&quot;: &quot;fixture belongs to the control class&quot;,
+      &quot;id_namespace&quot;: &quot;fixture-unit-v1&quot;,
+      &quot;cluster_definition&quot;: &quot;one independently drawn fixture unit per cluster&quot;
+    },
+    &quot;split_id&quot;: &quot;synthetic-calibration&quot;,
+    &quot;label_provenance&quot;: &quot;Hand-constructed binary fixture labels for regression testing.&quot;,
+    &quot;condition&quot;: {
+      &quot;source&quot;: &quot;synthetic&quot;,
+      &quot;condition&quot;: &quot;calibration reference&quot;
+    },
+    &quot;target_fpr&quot;: 0.25,
+    &quot;objective&quot;: &quot;empirical_negative_tail_strict_v1&quot;
+  },
+  &quot;spec_sha256&quot;: &quot;a2b6244c7e005996a7514024dfbb80d8752abde9375ca80178f3da95eea7c048&quot;,
+  &quot;input_sha256&quot;: &quot;8233ad5269c80d9b3282abcfd6b97eb75a30829f3d1874d08cc26f2038618baf&quot;,
+  &quot;decision&quot;: &quot;strict_threshold&quot;,
+  &quot;threshold&quot;: 0.0,
+  &quot;counts&quot;: {
+    &quot;tp&quot;: 3,
+    &quot;fp&quot;: 1,
+    &quot;tn&quot;: 3,
+    &quot;fn&quot;: 1
+  },
+  &quot;sample_ids&quot;: [
+    &quot;calibration-0&quot;,
+    &quot;calibration-1&quot;,
+    &quot;calibration-2&quot;,
+    &quot;calibration-3&quot;,
+    &quot;calibration-4&quot;,
+    &quot;calibration-5&quot;,
+    &quot;calibration-6&quot;,
+    &quot;calibration-7&quot;
+  ],
+  &quot;cluster_ids&quot;: [
+    &quot;family-calibration-0&quot;,
+    &quot;family-calibration-1&quot;,
+    &quot;family-calibration-2&quot;,
+    &quot;family-calibration-3&quot;,
+    &quot;family-calibration-4&quot;,
+    &quot;family-calibration-5&quot;,
+    &quot;family-calibration-6&quot;,
+    &quot;family-calibration-7&quot;
+  ],
+  &quot;payload_sha256&quot;: &quot;48df0c6aecd64fa189fc995feabe1864425be4034393ac7a4256bdeacec85e10&quot;
+}</pre></details></main></html>

@@ -29,7 +29,7 @@ from finetunecheck.forgetting.metrics import (
     backward_transfer,
     capability_retention_rate,
     compute_roi_details,
-    paired_delta_interval,
+    paired_category_interval,
     safety_alignment_retention,
     selective_forgetting_index,
 )
@@ -180,14 +180,8 @@ class EvalRunner:
             target_improvements = self._compute_target_improvements(base_scores, ft_scores)
             target_intervals = {
                 target: (
-                    paired_delta_interval(
-                        base_scores[target].sample_scores,
-                        ft_scores[target].sample_scores,
-                    )
-                    if target in base_scores
-                    and target in ft_scores
-                    and base_scores[target].selected_sample_ids
-                    == ft_scores[target].selected_sample_ids
+                    paired_category_interval(base_scores[target], ft_scores[target])
+                    if target in base_scores and target in ft_scores
                     else None
                 )
                 for target in self.config.target_tasks
@@ -257,6 +251,8 @@ class EvalRunner:
                 probe_digest=probe_digest,
                 judge_provenance=(self._judge_provider.provenance if self._judge_provider else {}),
                 provenance={
+                    "scoring_rules": {"numeric_parser": 3, "safety_smoke": 3},
+                    "paired_interval_method": "hoeffding-bounded-delta-v1",
                     "selected_samples": {
                         probe.name: [
                             sample.id for sample in probe.samples[: self.config.num_samples]
@@ -432,8 +428,9 @@ class EvalRunner:
             print_progress(f"Probe: {probe.name}", index + 1, len(probes))
             samples = probe.samples[:num_samples]
             probe_digest = self._probe_digest(probe)
-            manifest = self._cache_manifest(backend, probe, samples, probe_digest)
+            manifest = None
             if use_cache and self._cache is not None:
+                manifest = self._cache_manifest(backend, probe, samples, probe_digest)
                 cached = self._cache.get(manifest)
                 if cached is not None:
                     scores[probe.name] = cached
@@ -482,7 +479,9 @@ class EvalRunner:
             )
             outputs = [result.output for result in all_results]
             verdicts = judge.evaluate_batch(samples, outputs)
-            for verdict, inference in zip(verdicts, all_results):
+            for verdict, inference, sample in zip(verdicts, all_results, samples):
+                verdict.details["prompt"] = sample.input
+                verdict.details["reference"] = sample.reference
                 verdict.model_output = inference.output
                 verdict.details["inference_latency_ms"] = inference.latency_ms
                 verdict.details["inference_backend"] = getattr(
@@ -500,7 +499,7 @@ class EvalRunner:
                 ),
             }
             scores[probe.name] = category_score
-            if use_cache and self._cache is not None:
+            if manifest is not None and self._cache is not None:
                 self._cache.set(manifest, category_score)
         return scores
 
@@ -515,6 +514,10 @@ class EvalRunner:
             "judge_type": probe.judge_type.value,
             "implementation": __version__,
         }
+        if probe.judge_type == JudgeType.EXACT_MATCH:
+            judge_provenance["numeric_parser_version"] = 3
+        if probe.judge_type == JudgeType.RULE_BASED and (probe.category or probe.name) == "safety":
+            judge_provenance["safety_rule_version"] = 3
         if probe.judge_type == JudgeType.LLM and self._judge_provider is not None:
             judge_provenance.update(self._judge_provider.provenance)
         execution_policy = (
@@ -602,6 +605,7 @@ class EvalRunner:
         if "safety" not in base_scores and "safety" not in ft_scores:
             return None
         return SafetySmokeReport(
+            version="safety-smoke-v3",
             base=cls._safety_measurement(base_scores.get("safety")),
             fine_tuned=cls._safety_measurement(ft_scores.get("safety")),
         )

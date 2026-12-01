@@ -8,6 +8,7 @@ values and detects hidden forgetting through distribution divergence metrics.
 from __future__ import annotations
 
 import logging
+import math
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -92,7 +93,11 @@ class PerplexityAnalyzer:
 
                 shift_logits = logits[:, :-1, :].contiguous()
                 shift_labels = labels[:, 1:].contiguous()
-                valid = (shift_labels != -100) & attention_mask[:, 1:].bool()
+                valid = (
+                    (shift_labels != -100)
+                    & attention_mask[:, 1:].bool()
+                    & attention_mask[:, :-1].bool()
+                )
                 if valid.any():
                     losses = torch.nn.functional.cross_entropy(
                         shift_logits.reshape(-1, shift_logits.shape[-1]),
@@ -100,7 +105,7 @@ class PerplexityAnalyzer:
                         reduction="none",
                         ignore_index=-100,
                     ).reshape_as(shift_labels)
-                    nll_sum += float(losses[valid].sum().item())
+                    nll_sum += float(losses[valid].cpu().double().sum().item())
                     scored_tokens += int(valid.sum().item())
 
                 previous_end = end
@@ -109,9 +114,9 @@ class PerplexityAnalyzer:
 
             if scored_tokens == 0:
                 raise ValueError(f"Perplexity sample {sample_index} produced no scored tokens")
-            perplexities[sample_index] = float(
-                torch.exp(torch.tensor(min(nll_sum / scored_tokens, 100.0))).item()
-            )
+            if not math.isfinite(nll_sum):
+                raise ValueError(f"Nonfinite token loss in sample {sample_index}")
+            perplexities[sample_index] = math.exp(nll_sum / scored_tokens)
 
         return perplexities
 

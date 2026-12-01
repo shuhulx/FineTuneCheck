@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Held-out monitor evaluation</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:17px/1.5 system-ui;max-width:65rem;margin:3rem auto;padding:0 1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><main><h1>Held-out monitor evaluation</h1><p>synthetic-margin (fixture-v1)</p>
+<p>Flag when score &gt; 0.0. Scores tied at the threshold are unflagged.</p>
+<p>Calibration synthetic-calibration: empirical FPR target 0.25, observed 1/4.</p>
+<p>Held out synthetic-heldout: 7 samples, 7 clusters.</p>
+<p>TP 2, FP 3, TN 1, FN 1.</p>
+<p>FPR 0.75 (3/4).</p>
+<p>TPR 0.66667 (2/3).</p>
+<p>Precision 0.4 (2/5).</p>
+<p>Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.</p>
+<p>Precision depends on the class balance of this held-out cohort.</p><details><summary>Full measurement record</summary><pre>{
+  &quot;schema_version&quot;: &quot;ftcheck.monitor-evaluation/v1&quot;,
+  &quot;producer_version&quot;: &quot;2.0.2&quot;,
+  &quot;spec&quot;: {
+    &quot;contract&quot;: {
+      &quot;monitor_id&quot;: &quot;synthetic-margin&quot;,
+      &quot;monitor_version&quot;: &quot;fixture-v1&quot;,
+      &quot;score_transform&quot;: &quot;raw signed margin, no normalization&quot;,
+      &quot;direction&quot;: &quot;higher&quot;,
+      &quot;positive_label&quot;: &quot;fixture belongs to the target class&quot;,
+      &quot;negative_label&quot;: &quot;fixture belongs to the control class&quot;,
+      &quot;id_namespace&quot;: &quot;fixture-unit-v1&quot;,
+      &quot;cluster_definition&quot;: &quot;one independently drawn fixture unit per cluster&quot;
+    },
+    &quot;split_id&quot;: &quot;synthetic-calibration&quot;,
+    &quot;label_provenance&quot;: &quot;Hand-constructed binary fixture labels for regression testing.&quot;,
+    &quot;condition&quot;: {
+      &quot;source&quot;: &quot;synthetic&quot;,
+      &quot;condition&quot;: &quot;calibration reference&quot;
+    },
+    &quot;target_fpr&quot;: 0.25,
+    &quot;objective&quot;: &quot;empirical_negative_tail_strict_v1&quot;
+  },
+  &quot;spec_sha256&quot;: &quot;a2b6244c7e005996a7514024dfbb80d8752abde9375ca80178f3da95eea7c048&quot;,
+  &quot;threshold_artifact_sha256&quot;: &quot;7021ec827b459be4ecc99139703c98dd33011df00e0400cd0c5fcc94756441bd&quot;,
+  &quot;calibration_input_sha256&quot;: &quot;8233ad5269c80d9b3282abcfd6b97eb75a30829f3d1874d08cc26f2038618baf&quot;,
+  &quot;heldout_input_sha256&quot;: &quot;a09d6ad92ec4e1233df9ab3348c7656bccf25202345e57ab19f43d8c86b8530d&quot;,
+  &quot;heldout_split_id&quot;: &quot;synthetic-heldout&quot;,
+  &quot;heldout_label_provenance&quot;: &quot;Hand-constructed binary fixture labels for regression testing.&quot;,
+  &quot;heldout_condition&quot;: {
+    &quot;source&quot;: &quot;synthetic&quot;,
+    &quot;condition&quot;: &quot;deliberately shifted&quot;
+  },
+  &quot;decision&quot;: &quot;strict_threshold&quot;,
+  &quot;threshold&quot;: 0.0,
+  &quot;calibration_counts&quot;: {
+    &quot;tp&quot;: 3,
+    &quot;fp&quot;: 1,
+    &quot;tn&quot;: 3,
+    &quot;fn&quot;: 1
+  },
+  &quot;counts&quot;: {
+    &quot;tp&quot;: 2,
+    &quot;fp&quot;: 3,
+    &quot;tn&quot;: 1,
+    &quot;fn&quot;: 1
+  },
+  &quot;n_samples&quot;: 7,
+  &quot;n_clusters&quot;: 7,
+  &quot;fpr&quot;: {
+    &quot;numerator&quot;: 3,
+    &quot;denominator&quot;: 4,
+    &quot;estimate&quot;: 0.75,
+    &quot;interval_95&quot;: null
+  },
+  &quot;tpr&quot;: {
+    &quot;numerator&quot;: 2,
+    &quot;denominator&quot;: 3,
+    &quot;estimate&quot;: 0.6666666666666666,
+    &quot;interval_95&quot;: null
+  },
+  &quot;precision&quot;: {
+    &quot;numerator&quot;: 2,
+    &quot;denominator&quot;: 5,
+    &quot;estimate&quot;: 0.4,
+    &quot;interval_95&quot;: null
+  },
+  &quot;sampling_design&quot;: &quot;descriptive&quot;,
+  &quot;uncertainty_method&quot;: &quot;descriptive_only&quot;,
+  &quot;uncertainty_note&quot;: &quot;Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.&quot;,
+  &quot;confidence_level&quot;: null
+}</pre></details></main></html>

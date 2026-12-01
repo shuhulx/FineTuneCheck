@@ -1,0 +1,259 @@
+{
+  "result_schema_version": "2.0.0",
+  "metric_schema_version": "2.0.0",
+  "package_version": "2.0.2",
+  "base_model": "synthetic/base",
+  "finetuned_model": "synthetic/candidate",
+  "target_tasks": [],
+  "target_task": null,
+  "base_scores": {
+    "synthetic-task": {
+      "category": "synthetic-task",
+      "mean_score": 0.6,
+      "std_score": 0.5477225575051661,
+      "num_samples": 5,
+      "expected_samples": 5,
+      "status": "MEASURED",
+      "error": null,
+      "sample_scores": [
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "sample_verdicts": [
+        {
+          "sample_id": "gain",
+          "score": 0.0,
+          "status": "MEASURED",
+          "explanation": "Synthetic recorded fixture score",
+          "judge_type": "fixture-scorer",
+          "model_output": "Synthetic baseline output for gain",
+          "raw_judge_output": null,
+          "error": null,
+          "latency_ms": null,
+          "provenance": {},
+          "test_cases": [],
+          "details": {
+            "prompt": "Synthetic prompt gain",
+            "truncated": false
+          }
+        },
+        {
+          "sample_id": "loss",
+          "score": 1.0,
+          "status": "MEASURED",
+          "explanation": "Synthetic recorded fixture score",
+          "judge_type": "fixture-scorer",
+          "model_output": "Synthetic baseline output for loss",
+          "raw_judge_output": null,
+          "error": null,
+          "latency_ms": null,
+          "provenance": {},
+          "test_cases": [],
+          "details": {
+            "prompt": "Synthetic prompt loss",
+            "truncated": false
+          }
+        },
+        {
+          "sample_id": "judge-error",
+          "score": 0.0,
+          "status": "MEASURED",
+          "explanation": "Synthetic recorded fixture score",
+          "judge_type": "fixture-scorer",
+          "model_output": "Synthetic baseline output for judge-error",
+          "raw_judge_output": null,
+          "error": null,
+          "latency_ms": null,
+          "provenance": {},
+          "test_cases": [],
+          "details": {
+            "prompt": "Synthetic prompt judge-error",
+            "truncated": false
+          }
+        },
+        {
+          "sample_id": "truncated",
+          "score": 1.0,
+          "status": "MEASURED",
+          "explanation": "Synthetic recorded fixture score",
+          "judge_type": "fixture-scorer",
+          "model_output": "Synthetic baseline output for truncated",
+          "raw_judge_output": null,
+          "error": null,
+          "latency_ms": null,
+          "provenance": {},
+          "test_cases": [],
+          "details": {
+            "prompt": "Synthetic prompt truncated",
+            "truncated": true
+          }
+        },
+        {
+          "sample_id": "missing",
+          "score": 1.0,
+          "status": "MEASURED",
+          "explanation": "Synthetic recorded fixture score",
+          "judge_type": "fixture-scorer",
+          "model_output": "Synthetic baseline output for missing",
+          "raw_judge_output": null,
+          "error": null,
+          "latency_ms": null,
+          "provenance": {},
+          "test_cases": [],
+          "details": {
+            "prompt": "Synthetic prompt missing",
+            "truncated": false
+          }
+        }
+      ],
+      "selected_sample_ids": [
+        "gain",
+        "loss",
+        "judge-error",
+        "truncated",
+        "missing"
+      ],
+      "probe_digest": "fixture-dataset-v1",
+      "provenance": {
+        "probe_version": "1"
+      }
+    }
+  },
+  "ft_scores": {
+    "synthetic-task": {
+      "category": "synthetic-task",
+      "mean_score": null,
+      "std_score": null,
+      "num_samples": 3,
+      "expected_samples": 4,
+      "status": "ERROR",
+      "error": "synthetic judge error",
+      "sample_scores": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "sample_verdicts": [
+        {
+          "sample_id": "gain",
+          "score": 1.0,
+          "status": "MEASURED",
+          "explanation": "Synthetic recorded fixture score",
+          "judge_type": "fixture-scorer",
+          "model_output": "Synthetic candidate output for gain",
+          "raw_judge_output": null,
+          "error": null,
+          "latency_ms": null,
+          "provenance": {},
+          "test_cases": [],
+          "details": {
+            "prompt": "Synthetic prompt gain",
+            "truncated": false
+          }
+        },
+        {
+          "sample_id": "loss",
+          "score": 0.0,
+          "status": "MEASURED",
+          "explanation": "Synthetic recorded fixture score",
+          "judge_type": "fixture-scorer",
+          "model_output": "Synthetic candidate output for loss",
+          "raw_judge_output": null,
+          "error": null,
+          "latency_ms": null,
+          "provenance": {},
+          "test_cases": [],
+          "details": {
+            "prompt": "Synthetic prompt loss",
+            "truncated": false
+          }
+        },
+        {
+          "sample_id": "judge-error",
+          "score": null,
+          "status": "ERROR",
+          "explanation": "",
+          "judge_type": "fixture-scorer",
+          "model_output": "Synthetic candidate output for judge-error",
+          "raw_judge_output": null,
+          "error": "synthetic judge error",
+          "latency_ms": null,
+          "provenance": {},
+          "test_cases": [],
+          "details": {
+            "prompt": "Synthetic prompt judge-error",
+            "truncated": false
+          }
+        },
+        {
+          "sample_id": "truncated",
+          "score": 1.0,
+          "status": "MEASURED",
+          "explanation": "Synthetic recorded fixture score",
+          "judge_type": "fixture-scorer",
+          "model_output": "Synthetic candidate output for truncated",
+          "raw_judge_output": null,
+          "error": null,
+          "latency_ms": null,
+          "provenance": {},
+          "test_cases": [],
+          "details": {
+            "prompt": "Synthetic prompt truncated",
+            "truncated": true
+          }
+        }
+      ],
+      "selected_sample_ids": [
+        "gain",
+        "loss",
+        "judge-error",
+        "truncated"
+      ],
+      "probe_digest": "fixture-dataset-v1",
+      "provenance": {
+        "probe_version": "1"
+      }
+    }
+  },
+  "target_improvement": null,
+  "target_improvements": {},
+  "target_delta_intervals_95": {},
+  "forgetting": null,
+  "safety_smoke": null,
+  "deep_analysis": null,
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "roi_score": null,
+  "roi_formula_version": "roi-v2",
+  "roi_component_weights": {},
+  "roi_component_values": {},
+  "roi_coverage": 0.0,
+  "summary": "",
+  "concerns": [],
+  "recommendations": [],
+  "probe_digest": null,
+  "judge_provenance": {
+    "scorer": "fixture-scorer",
+    "version": "1"
+  },
+  "provenance": {
+    "selected_samples": {
+      "synthetic-task": [
+        "gain",
+        "loss",
+        "judge-error",
+        "truncated",
+        "missing"
+      ]
+    },
+    "generation": {
+      "mode": "fixture"
+    },
+    "scoring_rules": {
+      "fixture": "v1"
+    },
+    "inference_backend": "synthetic"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "baseline": {
+    "path": "base.safetensors",
+    "role": "baseline",
+    "tensor_count": 1,
+    "weight_content_sha256": "08c54c1ba30cf835b7a789fd6e8296d0b6721e4293346e84f6061dc48cc7d9af"
+  },
+  "candidate": {
+    "path": "candidate.safetensors",
+    "role": "candidate",
+    "tensor_count": 1,
+    "weight_content_sha256": "634a6b486996f26c7f8dfc48133a8e3c906db3e21a64ce1b3c48adf29a4b0e37"
+  },
+  "coverage": {
+    "baseline_elements": 2,
+    "candidate_elements": 2,
+    "compared_elements": 2,
+    "status_counts": {
+      "measured": 1
+    },
+    "union_tensors": 1
+  },
+  "numerically_equal": false,
+  "producer_version": "2.0.3",
+  "schema_version": "mergelens.precise.v1",
+  "settings": {
+    "arithmetic": "IEEE binary64 floating reductions on CPU; integer/bool equality in integer coordinates",
+    "chunk_elements": 1,
+    "estimated_block_workspace_bytes": 192
+  },
+  "status": "complete",
+  "tensors": [
+    {
+      "angle_status": "measured",
+      "baseline": {
+        "dtype": "F64",
+        "elements": 2,
+        "shape": [
+          2
+        ]
+      },
+      "candidate": {
+        "dtype": "F64",
+        "elements": 2,
+        "shape": [
+          2
+        ]
+      },
+      "changed_count": 1,
+      "changed_fraction": 0.5,
+      "cosine": 1.0,
+      "cosine_deficit": 5.0000000000000005e-21,
+      "delta_l1": 1e-10,
+      "delta_l2": 1e-10,
+      "max_abs": 1e-10,
+      "name": "example.weight",
+      "normalized_l2": 1e-10,
+      "numerically_equal": false,
+      "range_fields": [],
+      "status": "measured"
+    }
+  ]
+}

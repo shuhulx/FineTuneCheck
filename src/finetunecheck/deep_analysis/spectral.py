@@ -5,8 +5,7 @@ of fine-tuning: how many directions changed (effective rank), how much they
 changed (Frobenius norm), and where the change is concentrated (top singular
 values).
 
-High effective rank = broad, distributed changes (riskier for forgetting).
-Low effective rank = concentrated changes (typical of LoRA, generally safer).
+Effective rank describes the concentration of a weight update across singular directions.
 
 Effective rank definition: Roy & Vetterli, "The effective rank of a matrix"
 (EURASIP Journal on Advances in Signal Processing, 2007).
@@ -57,11 +56,14 @@ class SpectralAnalyzer:
         Returns:
             Effective rank (float >= 0).
         """
-        sv = singular_values[singular_values > 1e-10]
+        if not torch.isfinite(singular_values).all() or (singular_values < 0).any():
+            raise ValueError("Expected finite nonnegative singular values")
+        sv = singular_values[singular_values > 0].cpu().double()
         if len(sv) == 0:
             return 0.0
 
         # Normalize to a probability distribution
+        sv = sv / sv.max()
         p = sv / sv.sum()
         entropy = -(p * torch.log(p)).sum()
         return float(torch.exp(entropy).item())
@@ -77,7 +79,7 @@ class SpectralAnalyzer:
         Returns:
             Dict with frobenius_norm, effective_rank, top_singular_values.
         """
-        delta = (w_ft - w_base).float()
+        delta = w_ft.float() - w_base.float()
         base_norm = float(torch.norm(w_base.float(), p="fro").item())
         frob_norm = float(torch.norm(delta, p="fro").item()) / max(base_norm, 1e-12)
 
@@ -85,22 +87,14 @@ class SpectralAnalyzer:
         min_dim = min(delta.shape)
         q = min(self.max_rank, min_dim)
 
-        try:
-            if min_dim > 512:
-                # torch.svd_lowrank is efficient for low-rank approximation
-                devices = [delta.device.index or 0] if delta.is_cuda else []
-                with torch.random.fork_rng(devices=devices):
-                    torch.manual_seed(0)
-                    _U, S, _V = torch.svd_lowrank(delta, q=q)
-            else:
-                S = torch.linalg.svdvals(delta)
-        except RuntimeError as exc:
-            logger.warning("SVD failed for %s: %s", name, exc)
-            return {
-                "frobenius_norm": frob_norm,
-                "effective_rank": 0.0,
-                "top_singular_values": [],
-            }
+        if min_dim > 512:
+            # torch.svd_lowrank is efficient for low-rank approximation
+            devices = [delta.device.index or 0] if delta.is_cuda else []
+            with torch.random.fork_rng(devices=devices):
+                torch.manual_seed(0)
+                _U, S, _V = torch.svd_lowrank(delta, q=q)
+        else:
+            S = torch.linalg.svdvals(delta)
 
         eff_rank = self.effective_rank(S)
         top_k = min(10, len(S))

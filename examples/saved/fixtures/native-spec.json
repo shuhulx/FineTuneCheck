@@ -1,0 +1,11 @@
+{
+  "purpose": "system",
+  "task": "synthetic-task",
+  "scorer": "fixture-scorer",
+  "direction": "higher",
+  "score_range": [
+    0,
+    1
+  ],
+  "available_pairs": true
+}

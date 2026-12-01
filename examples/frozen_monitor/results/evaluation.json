@@ -1,0 +1,72 @@
+{
+  "schema_version": "ftcheck.monitor-evaluation/v1",
+  "producer_version": "2.0.2",
+  "spec": {
+    "contract": {
+      "monitor_id": "synthetic-margin",
+      "monitor_version": "fixture-v1",
+      "score_transform": "raw signed margin, no normalization",
+      "direction": "higher",
+      "positive_label": "fixture belongs to the target class",
+      "negative_label": "fixture belongs to the control class",
+      "id_namespace": "fixture-unit-v1",
+      "cluster_definition": "one independently drawn fixture unit per cluster"
+    },
+    "split_id": "synthetic-calibration",
+    "label_provenance": "Hand-constructed binary fixture labels for regression testing.",
+    "condition": {
+      "source": "synthetic",
+      "condition": "calibration reference"
+    },
+    "target_fpr": 0.25,
+    "objective": "empirical_negative_tail_strict_v1"
+  },
+  "spec_sha256": "a2b6244c7e005996a7514024dfbb80d8752abde9375ca80178f3da95eea7c048",
+  "threshold_artifact_sha256": "7021ec827b459be4ecc99139703c98dd33011df00e0400cd0c5fcc94756441bd",
+  "calibration_input_sha256": "8233ad5269c80d9b3282abcfd6b97eb75a30829f3d1874d08cc26f2038618baf",
+  "heldout_input_sha256": "a09d6ad92ec4e1233df9ab3348c7656bccf25202345e57ab19f43d8c86b8530d",
+  "heldout_split_id": "synthetic-heldout",
+  "heldout_label_provenance": "Hand-constructed binary fixture labels for regression testing.",
+  "heldout_condition": {
+    "source": "synthetic",
+    "condition": "deliberately shifted"
+  },
+  "decision": "strict_threshold",
+  "threshold": 0.0,
+  "calibration_counts": {
+    "tp": 3,
+    "fp": 1,
+    "tn": 3,
+    "fn": 1
+  },
+  "counts": {
+    "tp": 2,
+    "fp": 3,
+    "tn": 1,
+    "fn": 1
+  },
+  "n_samples": 7,
+  "n_clusters": 7,
+  "fpr": {
+    "numerator": 3,
+    "denominator": 4,
+    "estimate": 0.75,
+    "interval_95": null
+  },
+  "tpr": {
+    "numerator": 2,
+    "denominator": 3,
+    "estimate": 0.6666666666666666,
+    "interval_95": null
+  },
+  "precision": {
+    "numerator": 2,
+    "denominator": 5,
+    "estimate": 0.4,
+    "interval_95": null
+  },
+  "sampling_design": "descriptive",
+  "uncertainty_method": "descriptive_only",
+  "uncertainty_note": "Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.",
+  "confidence_level": null
+}

@@ -35,6 +35,8 @@ class CalibrationAnalyzer:
     """
 
     def __init__(self, num_bins: int = 10, batch_size: int = 16, max_length: int = 256) -> None:
+        if num_bins < 1:
+            raise ValueError("num_bins must be positive")
         self.num_bins = num_bins
         self.batch_size = batch_size
         self.max_length = max_length
@@ -86,7 +88,7 @@ class CalibrationAnalyzer:
             # Shift for next-token prediction
             shift_logits = logits[:, :-1, :]
             shift_labels = input_ids[:, 1:]
-            shift_mask = attention_mask[:, 1:]
+            shift_mask = attention_mask[:, 1:].bool() & attention_mask[:, :-1].bool()
 
             # Compute max-softmax confidence without materializing a full
             # probability tensor the size of batch x sequence x vocabulary.
@@ -98,7 +100,7 @@ class CalibrationAnalyzer:
 
             # Flatten and apply mask
             mask_flat = shift_mask.bool().cpu().numpy().ravel()
-            conf_flat = max_probs.cpu().numpy().ravel()
+            conf_flat = max_probs.float().cpu().numpy().ravel()
             corr_flat = correct.cpu().numpy().ravel()
 
             all_confidences.append(conf_flat[mask_flat])
@@ -128,6 +130,14 @@ class CalibrationAnalyzer:
         if len(confidences) == 0:
             raise ValueError("Calibration is unavailable because no scored tokens were produced")
 
+        if (
+            confidences.ndim != 1
+            or correctness.shape != confidences.shape
+            or not np.isfinite(confidences).all()
+            or not ((confidences >= 0) & (confidences <= 1)).all()
+            or not np.isin(correctness, [0, 1]).all()
+        ):
+            raise ValueError("ECE requires aligned probabilities and binary outcomes")
         bin_boundaries = np.linspace(0, 1, self.num_bins + 1)
         ece = 0.0
         per_bin_acc: list[float] = []

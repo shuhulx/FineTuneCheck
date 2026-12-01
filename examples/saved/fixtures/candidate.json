@@ -1,0 +1,225 @@
+{
+  "version": 2,
+  "status": "success",
+  "eval": {
+    "eval_id": "synthetic-candidate",
+    "run_id": "offline-fixture",
+    "created": "2026-01-01T00:00:00+00:00",
+    "task": "synthetic-inspect",
+    "task_id": "synthetic-task",
+    "task_version": "fixture-1",
+    "task_attribs": {},
+    "task_args": {},
+    "task_args_passed": {},
+    "solver_args_passed": {},
+    "dataset": {
+      "name": "synthetic-items",
+      "samples": 2,
+      "sample_ids": [
+        "one",
+        "two"
+      ]
+    },
+    "model": "mockllm/candidate",
+    "model_generate_config": {},
+    "model_args": {},
+    "config": {
+      "epochs": 2
+    },
+    "packages": {
+      "inspect_ai": "0.3.292"
+    },
+    "metadata": {
+      "dataset_version": "fixture-1",
+      "template": "plain",
+      "tokenizer": "fixture"
+    },
+    "scorers": [
+      {
+        "name": "correct",
+        "options": {
+          "rubric": "fixture-1"
+        }
+      },
+      {
+        "name": "other"
+      }
+    ]
+  },
+  "plan": {
+    "name": "plan",
+    "steps": [],
+    "config": {}
+  },
+  "stats": {
+    "started_at": "",
+    "completed_at": "",
+    "model_usage": {},
+    "role_usage": {},
+    "connection_limit_history": []
+  },
+  "invalidated": false,
+  "total_samples": 4,
+  "tags": [],
+  "metadata": {
+    "dataset_version": "fixture-1",
+    "template": "plain",
+    "tokenizer": "fixture"
+  },
+  "samples": [
+    {
+      "id": "one",
+      "epoch": 1,
+      "input": "Synthetic item one",
+      "target": "synthetic reference",
+      "messages": [],
+      "output": {
+        "model": "mockllm/candidate",
+        "choices": [
+          {
+            "message": {
+              "id": "abz9F8BRQrJxsBM3agaLP3",
+              "content": "Synthetic candidate output for one in epoch 1",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/candidate"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "Synthetic candidate output for one in epoch 1"
+      },
+      "scores": {
+        "correct": {
+          "value": "I",
+          "explanation": "synthetic explanation",
+          "history": []
+        },
+        "other": {
+          "value": true,
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [],
+      "model_usage": {},
+      "role_usage": {},
+      "attachments": {}
+    },
+    {
+      "id": "two",
+      "epoch": 1,
+      "input": "Synthetic item two",
+      "target": "synthetic reference",
+      "messages": [],
+      "output": {
+        "model": "mockllm/candidate",
+        "choices": [
+          {
+            "message": {
+              "id": "AGDMHb3VJTZCCuJDxtjrUt",
+              "content": "Synthetic candidate output for two in epoch 1",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/candidate"
+            },
+            "stop_reason": "max_tokens"
+          }
+        ],
+        "completion": "Synthetic candidate output for two in epoch 1"
+      },
+      "scores": {
+        "correct": {
+          "value": "C",
+          "explanation": "synthetic explanation",
+          "history": []
+        },
+        "other": {
+          "value": true,
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [],
+      "model_usage": {},
+      "role_usage": {},
+      "attachments": {}
+    },
+    {
+      "id": "one",
+      "epoch": 2,
+      "input": "Synthetic item one",
+      "target": "synthetic reference",
+      "messages": [],
+      "output": {
+        "model": "mockllm/candidate",
+        "choices": [
+          {
+            "message": {
+              "id": "ebebLwBrQsJi4coTGrvd7e",
+              "content": "Synthetic candidate output for one in epoch 2",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/candidate"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "Synthetic candidate output for one in epoch 2"
+      },
+      "metadata": {},
+      "store": {},
+      "events": [],
+      "model_usage": {},
+      "role_usage": {},
+      "error": {
+        "message": "synthetic sample failure",
+        "traceback": "",
+        "traceback_ansi": ""
+      },
+      "attachments": {}
+    },
+    {
+      "id": "two",
+      "epoch": 2,
+      "input": "Synthetic item two",
+      "target": "synthetic reference",
+      "messages": [],
+      "output": {
+        "model": "mockllm/candidate",
+        "choices": [
+          {
+            "message": {
+              "id": "gRdosVuGWLx2EM2HZdvURq",
+              "content": "Synthetic candidate output for two in epoch 2",
+              "source": "generate",
+              "role": "assistant",
+              "model": "mockllm/candidate"
+            },
+            "stop_reason": "stop"
+          }
+        ],
+        "completion": "Synthetic candidate output for two in epoch 2"
+      },
+      "scores": {
+        "correct": {
+          "value": "C",
+          "explanation": "synthetic explanation",
+          "history": []
+        },
+        "other": {
+          "value": true,
+          "history": []
+        }
+      },
+      "metadata": {},
+      "store": {},
+      "events": [],
+      "model_usage": {},
+      "role_usage": {},
+      "attachments": {}
+    }
+  ]
+}
