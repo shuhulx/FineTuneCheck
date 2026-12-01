@@ -6,7 +6,7 @@ from finetunecheck.models import CategoryScore, EvalResults, JudgeVerdict
 from finetunecheck.policy import evaluate_policy
 from finetunecheck.rescore import rescore
 from finetunecheck.saved import compare_saved
-from finetunecheck.saved.report import write_report
+from finetunecheck.saved.report import write_outputs
 from finetunecheck.study import _json_file
 
 
@@ -51,8 +51,12 @@ def run_demo(directory: Path) -> None:
     source = directory / "native.json"
     _json_file(source, raw.model_dump(mode="json"))
     comparison = compare_saved(source, source, {"task": "demo"})
+    # The demo ships its native log beside the report. Store that portable location,
+    # while checking output aliases against the file actually read.
+    for arm in comparison["arms"].values():
+        arm["source_path"] = source.name
     ledger = directory / "comparison.json"
-    write_report(comparison, ledger, directory / "comparison.html")
+    write_outputs(comparison, ledger, directory / "comparison.html", [source], "saved.html.j2")
     rubric = {
         "schema_version": "ftcheck.rubric/v1",
         "scorer": "text",

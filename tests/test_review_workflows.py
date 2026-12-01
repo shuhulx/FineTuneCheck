@@ -13,6 +13,24 @@ from finetunecheck.policy import evaluate_policy
 from finetunecheck.rescore import rescore
 
 
+def test_cli_demo_retains_source_identity_after_relocation(tmp_path):
+    original = tmp_path / "private-workspace" / "paired-evaluation"
+    result = CliRunner().invoke(app, ["demo", str(original)])
+    assert result.exit_code == 0, result.output
+    moved = tmp_path / "public-demo"
+    original.rename(moved)
+    for artifact in moved.iterdir():
+        assert b"private-workspace" not in artifact.read_bytes(), artifact.name
+    ledger = moved / "comparison.json"
+    rescored = json.loads((moved / "rescored.json").read_bytes())
+    assert rescored["source_sha256"] == hashlib.sha256(ledger.read_bytes()).hexdigest()
+    for comparison in (json.loads(ledger.read_bytes()), rescored["comparison"]):
+        for arm in comparison["arms"].values():
+            assert arm["source_path"] == "native.json"
+            source = moved / arm["source_path"]
+            assert hashlib.sha256(source.read_bytes()).hexdigest() == arm["source_sha256"]
+
+
 def test_policy_and_rescoring_preserve_responses(tmp_path):
     d = tmp_path / "demo"
     run_demo(d)
