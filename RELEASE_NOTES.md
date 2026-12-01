@@ -4,6 +4,7 @@ Review model changes on matched examples, inspect individual regressions and mea
 
 - Compare saved evaluations, bound missing outcomes and follow a checkpoint across successive comparisons.
 - Calibrate a monitor threshold once, then apply it to disjoint held-out scores. Inspect paired monitor disagreements, class-specific judge errors and abstentions.
+- Use experimental offline methods for monitor transfer, matched intervention outcomes and a five-part Pythia study. These reports retain coverage, thresholds, control bindings and design limitations. [Research methods](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/research.md) · [Study verifier](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/pythia-study.md)
 - Re-score recorded text under a versioned rule and evaluate a policy against the resulting ledger. Bind compatible structural and behavioural evidence in a portable bundle protected by a separately recorded digest.
 
 The [EvilMath example](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/evilmath.md) reproduces the published aggregate monitoring table. The [ASVspoof example](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/monitor.md) illustrates a calibration target that held-out data did not sustain. The reported rates apply to those selected cohorts.

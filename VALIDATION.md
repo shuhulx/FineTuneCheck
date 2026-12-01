@@ -69,3 +69,5 @@ The installed synthetic demo checks that changing a deterministic scoring rule c
 ## Published-score reproductions
 
 The [EvilMath reproduction](docs/evilmath.md) compares saved binary decisions with the authors’ outcome-based proxy and reproduces their bootstrap table. The [ASVspoof analysis](docs/monitor.md) freezes a threshold and evaluates it on disjoint speakers. Both examples document selection rules, class denominators, data provenance and limits on population inference.
+
+The [experimental research protocols](docs/research.md) use hand-checkable controls for score missingness, split reuse, changed labels and operator mismatches. The [fixed Pythia study](docs/pythia-study.md) separates software conformance from evidence about actual models.

@@ -2,6 +2,8 @@
 
 ## 3.0.0
 
+- Add experimental monitor transfer and matched intervention analysis. Compare frozen, recalibrated and retrained operating points, or link paired control effects to a declared operator and hook. The Pythia study example verifies five related sets of local evidence. [Research guide](docs/research.md) · [Pythia verifier](docs/pythia-study.md)
+
 - Compare native and Inspect logs by compound observation ID. Reports retain missingness, repeated observations, scorer identity and raw responses where available. Evaluate bounded missing outcomes and ordered checkpoint contrasts.
 - Freeze monitor thresholds on calibration data and measure class-specific held-out errors. Compare paired binary decisions and report judge abstentions and directional disagreement.
 - Apply versioned policies or re-score saved text without rerunning inference. Verify portable bundles that link paired behavioural evidence to a structurally measured checkpoint pair.

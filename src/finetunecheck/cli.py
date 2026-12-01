@@ -10,6 +10,7 @@ from rich.console import Console
 
 from finetunecheck.monitor import app as monitor_app
 from finetunecheck.reliability import app as reliability_app
+from finetunecheck.research.cli import app as research_app
 from finetunecheck.study import app as study_app
 
 
@@ -30,6 +31,7 @@ app = typer.Typer(
 app.add_typer(monitor_app, name="monitor")
 app.add_typer(reliability_app, name="reliability")
 app.add_typer(study_app, name="study")
+app.add_typer(research_app, name="research")
 console = Console()
 
 

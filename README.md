@@ -25,6 +25,12 @@ Open `evaluation-demo/comparison.html`. On one of two synthetic prompts, the bas
 
 The EvilMath reference labels describe an observed change in answer correctness. The ASVspoof rates describe a small subset with repeated speakers. Neither experiment estimates general monitor reliability.
 
+## Experimental methods
+
+`ftcheck research transfer` compares a frozen monitor with independently recalibrated and retrained operating points across checkpoint conditions. Reports separate changed decisions from missing scores, changed labels and shifts in class prevalence. `ftcheck research intervention` compares paired responses from a declared control and intervention, checking their model, hook, operator and evaluation settings. The synthetic example exercises all three monitor regimes and a two-item intervention. [Methods, Python API and runnable example](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/research.md)
+
+A standalone verifier combines prepared Pythia-70M reports for an endpoint comparison, activation similarity, restoration yield, matched interventions and monitor decisions. It can recompute selected behavioural measurements from recorded logits. The study covers one checkpoint family and small fixed cohorts. [Pythia evidence layout and interpretation](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/pythia-study.md)
+
 ## Analyse saved results
 
 From the matching source checkout, compare the baseline and candidate arms in one native log:

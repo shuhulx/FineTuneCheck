@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "finetunecheck"
 dynamic = ["version"]
-description = "Compare saved model evaluations, audit behavioural regressions and measure monitor reliability."
+description = "Compare paired model evaluations, measure monitor reliability and study matched interventions."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"

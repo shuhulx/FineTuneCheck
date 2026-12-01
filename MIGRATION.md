@@ -1,9 +1,12 @@
-# Migrating to 2.0.0
+# Migrating to FineTuneCheck 3.0
 
 ## From 2.0.2 to 3.0.0
 
 Use Python 3.11 or later. Python 3.10 cannot resolve the tested patched filelock dependency. The native result and metric schema IDs remain 2.0.0; the package version records the producer separately. Read existing native JSON through `ftcheck compare-saved`. Preserve archived results when applying replacement rubrics. The new SQLite JSON cache is populated by later runs; the previous cache format is ignored. CKA model comparisons now require aligned token IDs and attention masks.
 
+The experimental `ftcheck research` commands take explicit transfer or intervention manifests. Existing saved logs can still be compared through `ftcheck compare-saved`. A matched intervention study also needs recorded operator bindings and a hash-verified geometry report. [Input formats and examples](docs/research.md)
+
+## Earlier changes in 2.0
 
 Most existing CLI and Python usage still works in 2.0.0. The important difference is that missing
 or incomplete results are now reported plainly instead of being folded into a normal score. The
