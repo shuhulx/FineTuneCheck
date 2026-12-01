@@ -361,7 +361,7 @@ def write_report(result: FrozenThreshold | MonitorEvaluation, output: Path) -> N
     output.write_text(
         f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{title}</title>'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><style>'
-        "body{font:17px/1.5 system-ui;max-width:65rem;margin:3rem auto;padding:0 1rem}"
+        "body{font:17px/1.5 system-ui;max-width:65rem;margin:3rem auto;padding:0 1rem;overflow-wrap:anywhere}"
         "pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><main>"
         f"<h1>{title}</h1>{summary}<details><summary>Full measurement record</summary><pre>{details}"
         "</pre></details></main></html>\n",
