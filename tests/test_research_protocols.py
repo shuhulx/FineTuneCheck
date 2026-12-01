@@ -96,3 +96,43 @@ def test_operator_bindings_and_evaluation_conditions(packet):
     change(p, lambda d: d["design"]["control"].update(operator_sha256="0" * 64))
     with pytest.raises(ValueError, match="operator digest"):
         intervention(p)
+
+
+def test_cli_reports_commit_together_and_preserve_competing_outputs(packet, tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from finetunecheck.cli import app
+    from finetunecheck.research import cli
+
+    output = tmp_path / "result.json"
+    blocked = tmp_path / "existing-file"
+    blocked.write_text("existing")
+    report = tmp_path / "report.html"
+
+    def run(target):
+        return CliRunner().invoke(
+            app,
+            [
+                "research",
+                "transfer",
+                str(packet / "transfer.json"),
+                "-o",
+                str(output),
+                "--report",
+                str(target),
+            ],
+        )
+
+    assert run(blocked / "report.html").exit_code != 0
+    assert not output.exists()
+    link = cli.os.link
+
+    def competing_link(source, target):
+        if target == report:
+            report.write_text("other complete report")
+        return link(source, target)
+
+    monkeypatch.setattr(cli.os, "link", competing_link)
+    assert run(report).exit_code != 0
+    assert not output.exists()
+    assert report.read_text() == "other complete report"

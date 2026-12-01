@@ -635,7 +635,10 @@ CHECKS = {
 
 
 def verify(bundle, expected):
-    path = bundle / "manifest.json"
+    require(not bundle.is_symlink(), "bundle directory must not be a symbolic link")
+    root = bundle.resolve()
+    path = root / "manifest.json"
+    require(not path.is_symlink() and path.is_file(), "manifest must be a regular bundle file")
     data = read(path)
     require(sha(data) == expected, "manifest SHA-256 differs from independent trust anchor")
     m = json.loads(data, object_pairs_hook=unique)
@@ -653,7 +656,6 @@ def verify(bundle, expected):
     roles = layout()
     require(set(m["artifacts"]) == set(roles), "unexpected or missing artifact role")
     sections = {}
-    root = bundle.resolve()
     for section, check in CHECKS.items():
         docs = {}
         digests = {}
@@ -664,9 +666,11 @@ def verify(bundle, expected):
             if prefix != section:
                 continue
             entry = m["artifacts"][name]
-            p = (root / "files" / name).resolve()
+            p = root / "files" / name
             require(
-                p.is_relative_to(root) and entry["schema"] == schema,
+                not any(part.is_symlink() for part in (p, p.parent, p.parent.parent))
+                and (not p.exists() or p.is_file())
+                and entry["schema"] == schema,
                 "invalid path or declared schema",
             )
             try:
@@ -726,6 +730,12 @@ def verify(bundle, expected):
 
 
 def render(bundle, r):
+    for path in (bundle / "study.json", bundle / "study.html"):
+        require(
+            not path.is_symlink()
+            and (not path.exists() or (path.is_file() and path.stat().st_nlink == 1)),
+            "report output must be an unlinked regular file",
+        )
     blocks = []
     for name, s in r["sections"].items():
         links = " ".join(

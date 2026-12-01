@@ -2,7 +2,10 @@
 
 import html
 import json
+import os
+from contextlib import ExitStack
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import typer
 
@@ -13,6 +16,31 @@ from finetunecheck.study import _outputs
 app = typer.Typer(
     help="Experimental offline analysis of monitor transfer and matched interventions."
 )
+
+
+def _publish(files: dict[Path, str]) -> None:
+    """Stage every requested file before exclusively linking its complete contents."""
+    with ExitStack() as cleanup:
+        staged = {}
+        for target, contents in files.items():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=target.parent, delete=False
+            ) as f:
+                temporary = Path(f.name)
+                cleanup.callback(temporary.unlink, missing_ok=True)
+                f.write(contents)
+            staged[target] = temporary
+        published = []
+        try:
+            for target, temporary in staged.items():
+                os.link(temporary, target)
+                published.append(target)
+        except BaseException:
+            for target in published:
+                if target.exists() and target.samefile(staged[target]):
+                    target.unlink()
+            raise
 
 
 def _run(analyze, manifest, output, report):
@@ -37,26 +65,23 @@ def _run(analyze, manifest, output, report):
                 f"Mean paired effect: {(result['statistics'] or {}).get('mean_effect')}",
                 *result["limitations"],
             ]
-        output.parent.mkdir(parents=True, exist_ok=True)
-        with output.open("x", encoding="utf-8") as f:
-            f.write(raw + "\n")
+        files = {output: raw + "\n"}
         if report:
-            report.parent.mkdir(parents=True, exist_ok=True)
-            with report.open("x", encoding="utf-8") as f:
-                f.write(
-                    "<!doctype html><meta charset=utf-8><meta name=viewport "
-                    'content="width=device-width, initial-scale=1"><title>Research evidence</title>'
-                    "<style>body{max-width:65rem;margin:2rem auto;padding:0 1rem;"
-                    "font:1rem/1.5 system-ui;overflow-wrap:anywhere}pre{white-space:pre-wrap}</style><h1>"
-                    + html.escape(result["schema_version"])
-                    + "</h1><ul>"
-                    + "".join("<li>" + html.escape(line) + "</li>" for line in summary)
-                    + "</ul><p>"
-                    + html.escape(result["interpretation"])
-                    + "</p><details><summary>Underlying evidence</summary><pre>"
-                    + html.escape(raw)
-                    + "</pre></details>"
-                )
+            files[report] = (
+                "<!doctype html><meta charset=utf-8><meta name=viewport "
+                'content="width=device-width, initial-scale=1"><title>Research evidence</title>'
+                "<style>body{max-width:65rem;margin:2rem auto;padding:0 1rem;"
+                "font:1rem/1.5 system-ui;overflow-wrap:anywhere}pre{white-space:pre-wrap}</style><h1>"
+                + html.escape(result["schema_version"])
+                + "</h1><ul>"
+                + "".join("<li>" + html.escape(line) + "</li>" for line in summary)
+                + "</ul><p>"
+                + html.escape(result["interpretation"])
+                + "</p><details><summary>Underlying evidence</summary><pre>"
+                + html.escape(raw)
+                + "</pre></details>"
+            )
+        _publish(files)
     except (TypeError, KeyError, ValueError, OSError) as exc:
         raise typer.BadParameter(str(exc)) from exc
     typer.echo("\n".join(summary))
