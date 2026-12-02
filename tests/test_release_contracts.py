@@ -489,7 +489,9 @@ def test_mcp_report_commit_never_follows_a_raced_destination_symlink(
         assert "Report generated" in message
         assert destination.is_file()
         assert destination.is_symlink() is False
-        assert json.loads(destination.read_text(encoding="utf-8"))["package_version"] == "3.0.0.post1"
+        assert (
+            json.loads(destination.read_text(encoding="utf-8"))["package_version"] == "3.0.0.post1"
+        )
     else:
         with pytest.raises(ValueError, match="overwrite"):
             asyncio.run(handle_generate_report(arguments))
