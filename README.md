@@ -1,67 +1,98 @@
 # FineTuneCheck
 
-**See what changed after fine-tuning, one example at a time.** FineTuneCheck compares paired model evaluations, surfaces regressions and missing scores, and shows whether both runs used comparable settings. Use saved results to review a checkpoint or measure when a monitor raises false alarms or misses detections.
+FineTuneCheck evaluates a fine-tuned language model alongside its base model. Run local inference on the same prompts, inspect regressions and check which capabilities the model retained. You can also compare saved evaluations from FineTuneCheck or Inspect AI and measure how often monitors and judges disagree with reference labels.
 
-[![CI](https://github.com/shuhulx/FineTuneCheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shuhulx/FineTuneCheck/actions/workflows/ci.yml?query=branch%3Amain)
-[![PyPI](https://img.shields.io/pypi/v/finetunecheck?cacheSeconds=300&label=PyPI)](https://pypi.org/project/finetunecheck/)
-[![Python versions](https://img.shields.io/pypi/pyversions/finetunecheck?cacheSeconds=300&label=Python)](https://pypi.org/project/finetunecheck/)
-[![License](https://img.shields.io/pypi/l/finetunecheck?cacheSeconds=300&label=License)](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/LICENSE)
-[![Development status](https://img.shields.io/pypi/status/finetunecheck?cacheSeconds=300&label=Status)](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/contracts.md)
-[![PyPI downloads](https://pepy.tech/badge/finetunecheck)](https://pepy.tech/projects/finetunecheck)
+[![CI](https://img.shields.io/github/actions/workflow/status/shuhulx/FineTuneCheck/ci.yml?branch=main&style=flat&label=CI)](https://github.com/shuhulx/FineTuneCheck/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/finetunecheck?style=flat)](https://pypi.org/project/finetunecheck/)
+[![Python](https://img.shields.io/pypi/pyversions/finetunecheck?style=flat)](https://pypi.org/project/finetunecheck/)
+[![License](https://img.shields.io/pypi/l/finetunecheck?style=flat)](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/LICENSE)
+[![Stable status](https://img.shields.io/pypi/status/finetunecheck?style=flat)](https://pypi.org/project/finetunecheck/)
+[![PyPI downloads](https://static.pepy.tech/badge/finetunecheck)](https://pepy.tech/project/finetunecheck)
 
-[Quick demo](#try-the-demo) · [Documentation](#documentation) · [Release notes](https://github.com/shuhulx/FineTuneCheck/releases/tag/v3.0.0) · [MergeLens](https://github.com/shuhulx/MergeLens)
+## Installation
 
-## Try the demo
-
-Use Python 3.11 or newer. Run the demo where `evaluation-demo` does not already exist.
+FineTuneCheck 3.0.0.post1 supports Python 3.11, 3.12 and 3.13. Install the core package to work with saved results:
 
 ```sh
-python -m pip install "finetunecheck==3.0.0"
+python -m pip install "finetunecheck==3.0.0.post1"
+```
+
+For local model inference with Transformers and PEFT, install the inference extra:
+
+```sh
+python -m pip install "finetunecheck[inference]==3.0.0.post1"
+```
+
+Inspect AI logs require the `inspect` extra. vLLM 0.34.0 pins an incompatible Torch version. The optional GGUF backend can install DiskCache 5.6.3, which has an unresolved advisory involving untrusted cache contents. See the [installation guide](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/MIGRATION.md#optional-inference-backends) for backend requirements and exposure details.
+
+## Quick start
+
+Try a comparison without downloading any models. Run this in a directory where `evaluation-demo` does not yet exist:
+
+```sh
 ftcheck demo evaluation-demo
 ```
 
-Open `evaluation-demo/comparison.html`. The synthetic example compares `yes` with `YES` under a case-sensitive scorer, then applies a case-insensitive rubric to the same recorded answers. The first scoring violates the zero-regression policy, and the revised scoring satisfies it. Inspect the decisions in `before.json` and `after.json`. The core demo runs offline after installation and needs no model weights or credentials. [Demo workflow and evidence bundles](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/research-ci.md)
+Open `evaluation-demo/comparison.html` to compare the answers side by side. One answer changed from `yes` to `YES`. Exact-match scoring flags a regression. A case-insensitive scorer accepts both answers. The demo saves both policy decisions so you can see why the verdict changed.
 
-![Synthetic saved evaluation report showing a mean change of −0.5 across two paired items and no sampling interval](docs/images/paired-evaluation.png)
+![FineTuneCheck report for the two synthetic answers, showing a mean score change of −0.5 under exact-match scoring](https://raw.githubusercontent.com/shuhulx/FineTuneCheck/v3.0.0.post1/docs/images/paired-evaluation.png)
 
-## What you can do
+## Evaluate two models
 
-- **Compare saved runs.** Align native and supported Inspect logs, review individual changes and check scoring and prompt compatibility. Track missing results and checkpoint-to-checkpoint changes.
-- **Test monitors and judges.** Freeze a threshold on calibration data and apply it to held-out scores. Inspect false alarms, missed detections, disagreements and abstentions.
-- **Review changes in CI.** Re-score existing outputs, apply a regression policy and keep a digest-bound evidence bundle for review.
+With the inference extra installed, point `base_model` and `finetuned_model` at local Transformers model directories. This CPU example scores two prompts from each of two categories. Both use built-in scoring rules.
 
-FineTuneCheck 3.0 provides stable CLI commands, Python entry points and evidence formats for the documented evaluation and reporting workflows. Monitor transfer, matched interventions and deep diagnostics are experimental. [Supported interfaces](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/contracts.md)
+```python
+from finetunecheck import EvalRunner
+from finetunecheck.config import EvalConfig
+
+config = EvalConfig(
+    base_model="models/base",
+    finetuned_model="models/fine-tuned",
+    general_probes=["math", "classification"],
+    num_samples=2,
+    max_tokens=16,
+    device="cpu",
+    cache_baseline=False,
+)
+result = EvalRunner(config).run()
+for name in config.general_probes:
+    print(name, result.base_scores[name].mean_score, result.ft_scores[name].mean_score)
+```
+
+Use `ftcheck list-probes` to see the bundled categories. The 147 examples across 12 categories are smoke tests, including the refusal checks. Choose representative tasks and reference answers for your own evaluation. Subjective probes require a separate judge. Code-execution probes require an isolated executor supplied by the caller.
+
+## Features
+
+- **Regression and forgetting analysis.** Check for signs of catastrophic forgetting by comparing performance on target tasks and other capabilities. Inspect per-category scores, backward transfer and capability retention.
+- **Saved comparisons.** Match examples across native results or supported Inspect AI logs. Inspect individual answers, failures and missing scores in HTML or JSON. Follow changes across a sequence of checkpoints. [Saved evaluations](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/saved.md) · [Checkpoint comparisons](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/trajectory.md)
+- **Statistics.** Compute paired score differences, bounds for missing outcomes and uncertainty intervals when the sampling design supports them. [Statistical assumptions](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/saved.md#statistical-interpretation)
+- **Regression policies for CI.** Rescore recorded answers and apply a policy for regressions, failures and coverage. The exit code distinguishes a violation from insufficient evidence. [Commands and exit codes](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/research-ci.md)
+- **Monitors and judges.** Set a decision threshold on calibration data, measure false alarms and misses on held-out data, and inspect disagreements or abstentions against separate reference labels. [Thresholds](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/monitor.md) · [Judge evaluation](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/reliability.md)
+
+To apply the quick-start policy to the rescored answers in CI, run:
+
+```sh
+ftcheck policy evaluation-demo/policy.json evaluation-demo/rescored.json -o decision.json
+```
 
 ## Research examples
 
-| Example | What the evidence showed |
-| --- | --- |
-| [EvilMath monitor agreement](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/evilmath.md) | Two monitors disagreed on 21 of 159 jointly retained items. Including the final response increased agreement with an answer-correctness proxy from 134 to 139 items. The reproduction matched all 18 rounded entries in the published bootstrap table. |
-| [ASVspoof threshold evaluation](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/monitor.md) | A frozen threshold raised one false alarm among 12 calibration negatives and eight among 15 held-out negatives, despite separating speakers across splits. These small cohorts include repeated speakers within splits. |
-| [Experimental Pythia-70M study](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/pythia-study.md) | A matched zeroing intervention changed mean two-choice probability by about +0.00109 on 12 fixed items. The study used one model family, and a retrained monitor was unavailable. |
+[EvilMath reproduction](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/evilmath.md). Recreate the published monitoring table from saved QwQ-32B scores. Two text monitors disagreed on 21 of the 159 examples that passed the authors’ filters. Including the final response increased agreement with the authors’ answer-correctness proxy from 134 to 139 examples. The reproduction matched all 18 rounded table entries. These labels measure answer correctness under the experiment’s manipulation and do not establish intent.
 
-![ASVspoof held-out monitor report showing eight false alarms among 15 negatives](docs/images/held-out-monitor.png)
+[ASVspoof threshold evaluation](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/monitor.md#reanalyse-published-scores). A threshold chosen on calibration data raised one false alarm among 12 genuine trials. On held-out speakers, the same threshold flagged eight of 15 genuine trials. Some speakers contributed multiple trials.
 
-Read these results in the context of their cohorts and reference labels. General monitor reliability and mechanistic necessity require separate evidence. Score-range bounds describe possible changes among missing outcomes. Population intervals require a defensible independence assumption, especially with repeated prompts or speakers. [Scientific limitations](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/LIMITATIONS.md) · [Metric definitions and validation](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/VALIDATION.md)
+![Held-out ASVspoof report showing eight false alarms among 15 genuine trials](https://raw.githubusercontent.com/shuhulx/FineTuneCheck/v3.0.0.post1/docs/images/held-out-monitor.png)
+
+## Experimental features
+
+[Monitor transfer and matched interventions](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/research.md) compare outcomes across checkpoints and experimental conditions. In the [Pythia-70M example](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/pythia-study.md), a matched zeroing intervention changed mean two-choice probability by about +0.00109 on 12 fixed items. The study covered one model family and had no retrained monitor for comparison. Deep diagnostics, including representation and spectral comparisons, are also experimental.
 
 ## Documentation
 
-| Task | Start here |
-| --- | --- |
-| Compare existing evaluations | [Saved results, CLI and Python examples](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/saved.md) · [Checkpoint series and missing outcomes](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/trajectory.md) |
-| Evaluate monitors and judges | [Frozen thresholds](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/monitor.md) · [Judge errors and abstention](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/reliability.md) |
-| Run local inference | [Installation and migration](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/MIGRATION.md) · [Runnable evaluation example](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/examples/basic_evaluation.py) |
-| Explore experimental methods | [Monitor transfer and matched interventions](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/research.md) · [Link evaluations to checkpoint measurements](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/study.md) |
+[CLI and Python API](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/contracts.md) · [Metric definitions and validation](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/VALIDATION.md) · [Limitations](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/LIMITATIONS.md) · [Migration](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/MIGRATION.md) · [Changelog](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/CHANGELOG.md)
 
-### Optional dependencies
+To inspect the underlying checkpoint weights, see [MergeLens](https://github.com/shuhulx/MergeLens). The [linked report guide](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/docs/study.md) shows how to review a weight comparison alongside the corresponding evaluation.
 
-Use `finetunecheck[inspect]` for documented JSON and binary Inspect logs, and `finetunecheck[inference]` for Transformers and PEFT. The 147 bundled probes across 12 categories and the refusal heuristics are smoke tests. Use representative examples, a documented scorer and held-out data for deployment decisions. Subjective probes require a separate judge, and code execution requires a caller-provided isolated executor.
+## Citation and contributing
 
-- **vLLM.** The `all` extra omits vLLM. Public vLLM 0.34.0 pins Torch 2.14.0, which conflicts with FineTuneCheck’s patched Torch requirement. The vLLM backend requires a separately provisioned compatible environment. GPU inference was outside release validation. [Installation and migration](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/MIGRATION.md)
-- **GGUF.** The optional `gguf` and `all` extras can install DiskCache 5.6.3 through llama-cpp-python. That version has an unresolved advisory involving untrusted cache contents. FineTuneCheck disables the optional GGUF model cache by default. The dependency remains installed and exposure varies by deployment. GGUF runtime execution was outside release validation. The core package supports offline evaluation without this dependency. [DiskCache advisory](https://github.com/advisories/GHSA-w8v5-vhqr-4h9v)
-
-## Related project
-
-[MergeLens](https://github.com/shuhulx/MergeLens) compares what changed in model weights. Use it alongside FineTuneCheck to inspect structural changes and evaluate what changed in model responses.
-
-[Changelog](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/CHANGELOG.md) · [Contributing](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/CONTRIBUTING.md) · [Security](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/SECURITY.md) · [Citation](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/CITATION.cff)
+Use [CITATION.cff](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/CITATION.cff) to cite FineTuneCheck and cite the original sources for any datasets you use. See the [contribution guide](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/CONTRIBUTING.md) for development setup and tests. FineTuneCheck is licensed under [Apache 2.0](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/LICENSE).

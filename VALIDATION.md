@@ -58,7 +58,7 @@ code. Tiny local torch models cover the inference and deep-analysis plumbing, wh
 test doubles cover model and judge failures. A Chromium test opens the HTML report, checks its
 charts and browser errors, and confirms that hostile text cannot run as JavaScript.
 
-CI enforces Ruff, formatting, Pyright, Python 3.11–3.12 tests, at least 80% overall coverage, at least 90% coverage for runner, judges, metrics/verdict logic, profile loading, and cache, package build, fresh-wheel installs, MCP registration, and browser rendering.
+CI enforces Ruff, formatting, Pyright, tests on Python 3.11, 3.12 and 3.13, at least 80% overall coverage, at least 90% coverage for runner, judges, metrics/verdict logic, profile loading, and cache, package build, fresh-wheel installs, MCP registration, and browser rendering.
 
 Sampled generation and separately loaded adapter bases bypass baseline cache reuse because the key does not capture the resulting draw or the resolved base contents.
 

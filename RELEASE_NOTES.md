@@ -1,4 +1,8 @@
-# FineTuneCheck 3.0.0
+# FineTuneCheck 3.0.0.post1
+
+This documentation update adds a CPU inference example, clarifies optional backend requirements and makes report previews available on PyPI. It retains the 3.0.0 evaluation methods, dependencies and supported Python versions.
+
+## FineTuneCheck 3.0.0
 
 Review model changes on matched examples, inspect individual regressions and measure monitor errors against a separate reference. Version 3.0 reads native results and a documented subset of Inspect logs without running a model. Reports retain observation IDs, failures, coverage and the settings used to score each arm.
 

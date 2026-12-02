@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.0.post1
+
+- Refresh the installation guide, live inference example and report previews. Link the EvilMath reproduction, monitor studies and optional backend requirements from the package description. Evaluation methods and runtime dependencies are unchanged.
+
 ## 3.0.0
 
 - Stabilize the documented CLI, Python and versioned evidence interfaces. Document exit codes, integration requirements and migration. Require patched dependency versions for supported installs. [Interface contracts](docs/contracts.md) · [Migration guide](MIGRATION.md)

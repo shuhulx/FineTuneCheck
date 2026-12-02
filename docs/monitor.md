@@ -1,6 +1,6 @@
-# Freeze a monitor operating point
+# Evaluate a monitor threshold
 
-Use this workflow when you already have scalar scores and binary labels, and want to know how a fixed operating point behaves on a different split. The commands read local JSON files. Scores may be signed margins, distances, logits or probabilities. The decision uses their recorded scale.
+Choose a threshold on labeled calibration scores, then test it on a separate set of scores and labels. The commands read local JSON files and accept margins, distances, logits or probabilities on their original scale.
 
 ## Run the synthetic control
 
