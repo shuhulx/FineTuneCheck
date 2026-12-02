@@ -321,5 +321,5 @@ def test_release_version_is_consistent() -> None:
     import finetunecheck
     from finetunecheck._version import __version__ as source_version
 
-    assert finetunecheck.__version__ == "3.0.0.post1"
-    assert source_version == "3.0.0.post1"
+    assert finetunecheck.__version__ == "3.0.2"
+    assert source_version == "3.0.2"

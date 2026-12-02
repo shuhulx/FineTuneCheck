@@ -8,7 +8,6 @@ import math
 import sys
 from collections.abc import Iterable
 from fractions import Fraction
-from html import escape
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -356,17 +355,24 @@ def write_report(result: FrozenThreshold | MonitorEvaluation, output: Path) -> N
         if isinstance(result, FrozenThreshold)
         else "Held-out monitor evaluation"
     )
-    summary = "\n".join(f"<p>{escape(s)}</p>" for s in _summary(result).splitlines())
-    details = escape(result.model_dump_json(indent=2))
-    output.write_text(
-        f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{title}</title>'
-        '<meta name="viewport" content="width=device-width,initial-scale=1"><style>'
-        "body{font:17px/1.5 system-ui;max-width:65rem;margin:3rem auto;padding:0 1rem;overflow-wrap:anywhere}"
-        "pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><main>"
-        f"<h1>{title}</h1>{summary}<details><summary>Full measurement record</summary><pre>{details}"
-        "</pre></details></main></html>\n",
-        encoding="utf-8",
+    from finetunecheck.report.generator import ReportGenerator
+
+    heldout = isinstance(result, MonitorEvaluation)
+    page = (
+        ReportGenerator()
+        .env.get_template("monitor.html.j2")
+        .render(
+            r=result,
+            title=title,
+            heldout=heldout,
+            cal=result.calibration_counts
+            if isinstance(result, MonitorEvaluation)
+            else result.counts,
+            rule=_rule_text(result),
+            raw=result.model_dump_json(indent=2),
+        )
     )
+    output.write_text(page, encoding="utf-8")
 
 
 def _save(

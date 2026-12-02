@@ -1,6 +1,5 @@
 """CLI for explicitly experimental offline research workflows."""
 
-import html
 import json
 import os
 from contextlib import ExitStack
@@ -67,20 +66,10 @@ def _run(analyze, manifest, output, report):
             ]
         files = {output: raw + "\n"}
         if report:
-            files[report] = (
-                "<!doctype html><meta charset=utf-8><meta name=viewport "
-                'content="width=device-width, initial-scale=1"><title>Research evidence</title>'
-                "<style>body{max-width:65rem;margin:2rem auto;padding:0 1rem;"
-                "font:1rem/1.5 system-ui;overflow-wrap:anywhere}pre{white-space:pre-wrap}</style><h1>"
-                + html.escape(result["schema_version"])
-                + "</h1><ul>"
-                + "".join("<li>" + html.escape(line) + "</li>" for line in summary)
-                + "</ul><p>"
-                + html.escape(result["interpretation"])
-                + "</p><details><summary>Underlying evidence</summary><pre>"
-                + html.escape(raw)
-                + "</pre></details>"
-            )
+            from finetunecheck.report.generator import ReportGenerator
+
+            template = ReportGenerator().env.get_template("research.html.j2")
+            files[report] = template.render(r=result, raw=raw)
         _publish(files)
     except (TypeError, KeyError, ValueError, OSError) as exc:
         raise typer.BadParameter(str(exc)) from exc

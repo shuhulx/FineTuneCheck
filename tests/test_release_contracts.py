@@ -489,9 +489,7 @@ def test_mcp_report_commit_never_follows_a_raced_destination_symlink(
         assert "Report generated" in message
         assert destination.is_file()
         assert destination.is_symlink() is False
-        assert (
-            json.loads(destination.read_text(encoding="utf-8"))["package_version"] == "3.0.0.post1"
-        )
+        assert json.loads(destination.read_text(encoding="utf-8"))["package_version"] == "3.0.2"
     else:
         with pytest.raises(ValueError, match="overwrite"):
             asyncio.run(handle_generate_report(arguments))
@@ -571,6 +569,14 @@ def test_report_browser_has_no_errors_renders_charts_and_blocks_script_injection
         page.goto(output.resolve().as_uri(), wait_until="load")
         page.wait_for_function("document.querySelectorAll('.js-plotly-plot').length >= 3")
         rendered = page.locator(".js-plotly-plot").count()
+        for width in (320, 838):
+            page.set_viewport_size({"width": width, "height": 750})
+            page.wait_for_function("document.documentElement.scrollWidth <= window.innerWidth")
+        evidence = page.locator("details").filter(
+            has=page.get_by_text("Run provenance", exact=True)
+        )
+        evidence.locator("summary").click()
+        assert evidence.locator("pre").is_visible()
         injected = page.evaluate("Boolean(window.__finetunecheck_injected)")
         browser.close()
 
@@ -586,10 +592,10 @@ def test_report_and_result_provenance_use_release_version(
     from finetunecheck import __version__
     from finetunecheck.report.generator import ReportGenerator
 
-    assert sample_eval_results.package_version == __version__ == "3.0.0.post1"
+    assert sample_eval_results.package_version == __version__ == "3.0.2"
     output = tmp_path / "version-report.html"
     ReportGenerator().generate(sample_eval_results, str(output))
-    assert "FineTuneCheck v3.0.0.post1" in output.read_text(encoding="utf-8")
+    assert "FineTuneCheck v3.0.2" in output.read_text(encoding="utf-8")
 
 
 def test_mcp_schemas_are_closed_and_positive_counts_are_enforced() -> None:
@@ -614,4 +620,4 @@ def test_serialized_result_has_schema_metric_and_package_provenance(sample_eval_
     payload = json.loads(sample_eval_results.model_dump_json())
     assert payload["result_schema_version"] == "2.0.0"
     assert payload["metric_schema_version"] == "2.0.0"
-    assert payload["package_version"] == "3.0.0.post1"
+    assert payload["package_version"] == "3.0.2"

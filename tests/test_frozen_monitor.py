@@ -9,7 +9,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from typer.testing import CliRunner
 
-from finetunecheck.monitor import app, calibrate, evaluate
+from finetunecheck.monitor import app, calibrate, evaluate, write_report
 
 FIXTURES = Path(__file__).resolve().parents[1] / "examples" / "frozen_monitor"
 
@@ -45,6 +45,11 @@ def test_freeze_and_measure_shift_with_denominators(tmp_path):
     assert result.tpr.estimate == 2 / 3
     assert result.precision.estimate == 2 / 5
     assert result.tpr.interval_95 == pytest.approx((max(0, 2 / 3 - math.sqrt(math.log(40) / 6)), 1))
+    report = tmp_path / "held.html"
+    write_report(result, report)
+    visible_summary, provenance = report.read_text().split("<details>", 1)
+    assert "1/4 (25.00%)" in visible_summary and "3/4 (75.00%)" in visible_summary
+    assert result.heldout_split_id in provenance
     assert artifact.read_bytes() == before
 
 
@@ -125,6 +130,11 @@ def test_sparse_classes_empty_predictions_and_dependence(tmp_path):
     result = evaluate(artifact, save(tmp_path / "held.json", data))
     assert result.tpr.denominator == result.precision.denominator == 0
     assert result.tpr.estimate is result.precision.interval_95 is None
+    report = tmp_path / "held.html"
+    write_report(result, report)
+    html = report.read_text()
+    for name in ("True positive rate", "Precision"):
+        assert f"<th>{name}</th><td>0 / 0</td><td>undefined</td><td>unavailable</td>" in html
     assert result.fpr.interval_95[0] == 0 < result.fpr.interval_95[1]
     data["records"][1]["cluster_id"] = data["records"][0]["cluster_id"]
     result = evaluate(artifact, save(tmp_path / "held.json", data))

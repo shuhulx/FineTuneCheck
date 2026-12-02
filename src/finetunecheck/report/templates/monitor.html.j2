@@ -1,0 +1,31 @@
+{% extends "research-layout.html.j2" %}
+{% from "readings.html.j2" import rate, interval %}
+{% block title %}{{title}}{% endblock %}
+{% block content %}
+<p>{{r.spec.contract.monitor_id}}</p>
+<p>{{rule}}</p>
+<h2>False positive rate by split</h2>
+<p>Calibration target: <strong>{{'%.2f%%'|format(100*r.spec.target_fpr)}}</strong>.</p>
+{% macro reading(n, total, estimate) -%}
+{{n}}/{{total}} ({{'%.2f%%'|format(100*estimate) if estimate is not none else 'undefined'}})
+{%- endmacro %}
+<figure class="plot monitor-plot">
+{% set negatives=cal.fp+cal.tn %}{% set calibration_rate=cal.fp/negatives if negatives else none %}
+{{rate('Calibration', calibration_rate, reading(cal.fp, negatives, calibration_rate))}}
+{% if heldout %}{{rate('Held-out', r.fpr.estimate, reading(r.fpr.numerator, r.fpr.denominator, r.fpr.estimate), true)}}{% endif %}
+<figcaption>Flagged negatives / all negatives in each split. Bars use a 0–100% scale.
+{% if heldout and r.fpr.interval_95 is not none %}Held-out FPR 95% interval: {{interval(r.fpr.interval_95)}} (proportions).{% endif %}</figcaption></figure>
+{% if heldout %}
+<h2>Held-out performance</h2><p>{{r.n_samples}} samples across {{r.n_clusters}} clusters. {{r.uncertainty_note}}</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>Count</th><th>Estimate</th><th>95% interval</th></tr></thead><tbody>
+{% for name,x in [('True positive rate',r.tpr),('Precision',r.precision)] %}
+<tr><th>{{name}}</th><td>{{x.numerator}} / {{x.denominator}}</td><td>{{'%.5g'|format(x.estimate) if x.estimate is not none else 'undefined'}}</td><td>{{interval(x.interval_95)}}</td></tr>{% endfor %}</tbody></table></div>
+<p>Precision depends on the class balance of this held-out cohort.</p>{% endif %}
+<h2>{{'Held-out' if heldout else 'Calibration'}} counts</h2>
+<dl class="facts">{% for label,n in [('True positives',r.counts.tp),('False positives',r.counts.fp),('True negatives',r.counts.tn),('False negatives',r.counts.fn)] %}
+<div><dt>{{label}}</dt><dd>{{n}}</dd></div>{% endfor %}</dl>
+<details><summary>Monitor version and evaluation splits</summary><dl>
+<dt>Monitor version</dt><dd>{{r.spec.contract.monitor_version}}</dd><dt>Calibration split</dt><dd>{{r.spec.split_id}}</dd>
+{% if heldout %}<dt>Held-out split</dt><dd>{{r.heldout_split_id}}</dd>{% endif %}</dl></details>
+<details><summary>Full measurement record</summary><pre>{{raw}}</pre></details>
+{% endblock %}

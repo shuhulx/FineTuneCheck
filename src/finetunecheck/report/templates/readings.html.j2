@@ -1,0 +1,9 @@
+{% macro value(x) %}{{x if x is not none else 'unavailable'}}{% endmacro %}
+{% macro interval(x) %}{% if x is not none %}[{{x[0]}}, {{x[1]}}]{% else %}unavailable{% endif %}{% endmacro %}
+{% macro rate(label, fraction, text, accent=false) %}
+<div class="rate-row"><span>{{label}}</span><span class="track" aria-hidden="true">{% if fraction is number and fraction >= 0 and fraction <= 1 %}<span class="fill{% if accent %} accent{% endif %}" style="width:{{'%.6f'|format(100*fraction)}}%"></span>{% endif %}</span><span class="readout">{{text}}</span></div>
+{% endmacro %}
+{% macro effect(label, x, span) %}
+<div class="rate-row"><span>{{label}}</span><span class="track signed" aria-hidden="true">{% if x is number and span is number and span>0 %}
+{% set width=[50,((x|abs)/span)*50]|min %}<span class="fill {{'loss' if x<0 else 'gain'}}" style="width:{{'%.5f'|format(width)}}%"></span>{% endif %}</span><span class="readout">{{value(x)}}</span></div>
+{% endmacro %}

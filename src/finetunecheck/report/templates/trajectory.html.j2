@@ -1,9 +1,18 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Checkpoint evaluation trajectory</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:75rem;margin:2rem auto;padding:0 1rem}td,th{padding:.55rem;text-align:left;border-bottom:1px solid #bbb}table{border-collapse:collapse}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body>
-<h1>Checkpoint evaluation trajectory</h1><p>{{r.comparison.scorer}} · {{r.comparison.direction}} is better · equal weight per {{r.comparison.independent_unit}}</p>
+{% extends "research-layout.html.j2" %}
+{% from "readings.html.j2" import effect %}
+{% block title %}Checkpoint evaluation trajectory{% endblock %}
+{% block content %}
+<p>{{r.comparison.scorer}} · {{r.comparison.direction}} is better · equal weight per {{r.comparison.independent_unit}}</p>
 <p>{{r.interpretation}}</p>
-<table><thead><tr><th>Contrast</th><th>Relation</th><th>Scored / planned</th><th>Mean effect</th><th>Unrestricted finite-roster bounds</th><th>Status</th></tr></thead><tbody>
+{% set measured=r.contrasts|map(attribute='mean_effect')|select('number')|map('abs')|list %}
+{% if measured %}
+{% set span=measured|max %}
+<h2>Change between checkpoints</h2><figure class="plot">
+{% for c in r.contrasts %}{{effect(c.from ~ ' → ' ~ c.to, c.mean_effect, span)}}{% endfor %}
+<figcaption>Mean direction-adjusted effect; positive values favour the later checkpoint.{% if span %} Zero is centred on a scale of −{{span}} to +{{span}}.{% endif %}</figcaption></figure>{% endif %}
+<h2>Contrasts</h2>
+<div class="scroll"><table><thead><tr><th>Contrast</th><th>Relation</th><th>Scored / planned</th><th>Mean effect</th><th>Unrestricted finite-roster bounds</th><th>Status</th></tr></thead><tbody>
 {% for c in r.contrasts %}<tr><td>{{c.from}} → {{c.to}}</td><td>{{c.relations|join(', ')}}</td><td>{{c.coverage.scored_pairs}} / {{c.coverage.intended}}</td>
-<td>{{c.mean_effect if c.mean_effect is not none else 'unavailable'}}</td><td>{{c.finite_roster_sensitivity.scenarios[0].effect_bounds if c.finite_roster_sensitivity else 'unavailable'}}</td><td>{{c.status}}</td></tr>{% endfor %}</tbody></table>
+<td>{{c.mean_effect if c.mean_effect is not none else 'unavailable'}}</td><td>{{c.finite_roster_sensitivity.scenarios[0].effect_bounds if c.finite_roster_sensitivity else 'unavailable'}}</td><td>{{c.status}}</td></tr>{% endfor %}</tbody></table></div>
 <h2>Evidence</h2>{% for c in r.contrasts %}<details><summary>{{c.from}} → {{c.to}}</summary><pre>{{c|tojson(indent=2)}}</pre></details>{% endfor %}
-<h2>Checkpoint sources</h2>{% for c in r.checkpoints %}<details><summary>{{c.id}}</summary><pre>{{c|tojson(indent=2)}}</pre></details>{% endfor %}</body></html>
+<h2>Checkpoint sources</h2>{% for c in r.checkpoints %}<details><summary>{{c.id}}</summary><pre>{{c|tojson(indent=2)}}</pre></details>{% endfor %}{% endblock %}

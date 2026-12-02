@@ -26,19 +26,19 @@ if TYPE_CHECKING:
 _PLOTLY_CDN = "https://cdn.plot.ly/plotly-2.35.2.min.js"
 
 _VERDICT_COLORS = {
-    Verdict.EXCELLENT: "#10B981",
-    Verdict.GOOD: "#10B981",
-    Verdict.GOOD_WITH_CONCERNS: "#F59E0B",
-    Verdict.POOR: "#EF4444",
+    Verdict.EXCELLENT: "#167565",
+    Verdict.GOOD: "#167565",
+    Verdict.GOOD_WITH_CONCERNS: "#9a650e",
+    Verdict.POOR: "#a64b23",
     Verdict.HARMFUL: "#991B1B",
-    Verdict.INSUFFICIENT_EVIDENCE: "#64748B",
+    Verdict.INSUFFICIENT_EVIDENCE: "#526573",
 }
 
 _LAYOUT_DEFAULTS: dict[str, Any] = dict(
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family="Inter, system-ui, -apple-system, sans-serif", color="#334155"),
-    margin=dict(l=40, r=40, t=40, b=40),
+    font=dict(family="system-ui, -apple-system, sans-serif", color="#243447", size=12),
+    margin=dict(l=42, r=24, t=32, b=45, autoexpand=True),
 )
 
 
@@ -159,7 +159,7 @@ class ReportGenerator:
                     marker={
                         "size": 14,
                         "color": [
-                            "#10B981" if point["pareto"] else "#94A3B8" for point in measured
+                            "#167565" if point["pareto"] else "#607584" for point in measured
                         ],
                     },
                     customdata=[
@@ -174,10 +174,9 @@ class ReportGenerator:
             )
             figure_object.update_layout(
                 **_LAYOUT_DEFAULTS,
-                title="Target Improvement vs Backward Transfer",
-                xaxis_title="Target absolute delta (higher is better)",
-                yaxis_title="Backward transfer (higher is better)",
-                height=460,
+                xaxis_title="Target score change",
+                yaxis_title="Backward transfer",
+                height=345,
             )
             figure = json.loads(_figure_json(figure_object))
         plotly_inline = None
@@ -225,8 +224,8 @@ class ReportGenerator:
                 theta=categories_closed,
                 name="Base Model",
                 fill="toself",
-                fillcolor="rgba(99, 102, 241, 0.15)",
-                line=dict(color="#6366F1", width=2),
+                fillcolor="rgba(73, 103, 133, 0.15)",
+                line=dict(color="#496785", width=2),
                 marker=dict(size=5),
             )
         )
@@ -236,8 +235,8 @@ class ReportGenerator:
                 theta=categories_closed,
                 name="Fine-tuned",
                 fill="toself",
-                fillcolor="rgba(16, 185, 129, 0.15)",
-                line=dict(color="#10B981", width=2),
+                fillcolor="rgba(22, 117, 101, 0.15)",
+                line=dict(color="#167565", width=2),
                 marker=dict(size=5),
             )
         )
@@ -248,14 +247,14 @@ class ReportGenerator:
                     visible=True,
                     range=[0, 1],
                     tickvals=[0.2, 0.4, 0.6, 0.8, 1.0],
-                    gridcolor="#E2E8F0",
+                    gridcolor="#dbe3e2",
                 ),
-                angularaxis=dict(gridcolor="#E2E8F0"),
+                angularaxis=dict(gridcolor="#dbe3e2"),
                 bgcolor="rgba(0,0,0,0)",
             ),
             legend=dict(orientation="h", yanchor="bottom", y=-0.15, xanchor="center", x=0.5),
             showlegend=True,
-            height=420,
+            height=300,
         )
         return _figure_json(fig)
 
@@ -272,7 +271,7 @@ class ReportGenerator:
         if not cats:
             return "{}"
         values = [retention[c] for c in cats]
-        colors = ["#10B981" if v >= 0.95 else "#F59E0B" if v >= 0.85 else "#EF4444" for v in values]
+        colors = ["#167565" if v >= 0.95 else "#9a650e" if v >= 0.85 else "#a64b23" for v in values]
 
         fig = go.Figure()
         fig.add_trace(
@@ -283,20 +282,20 @@ class ReportGenerator:
                 marker=dict(color=colors, cornerradius=4),
                 text=[f"{v:.1%}" for v in values],
                 textposition="outside",
-                textfont=dict(size=12, color="#334155"),
+                textfont=dict(size=12, color="#243447"),
             )
         )
-        fig.add_vline(x=0.95, line_dash="dash", line_color="#10B981", opacity=0.6)
-        fig.add_vline(x=0.85, line_dash="dash", line_color="#F59E0B", opacity=0.6)
+        fig.add_vline(x=0.95, line_dash="dash", line_color="#167565", opacity=0.6)
+        fig.add_vline(x=0.85, line_dash="dash", line_color="#9a650e", opacity=0.6)
         fig.update_layout(
             **_LAYOUT_DEFAULTS,
             xaxis=dict(
-                range=[0, 1.12],
+                range=[0, max(1.0, max(values)) * 1.16],
                 title="Retention Rate",
-                gridcolor="#F1F5F9",
+                gridcolor="#dbe3e2",
                 tickformat=".0%",
             ),
-            yaxis=dict(title="", gridcolor="#F1F5F9"),
+            yaxis=dict(title="", automargin=True, gridcolor="#dbe3e2"),
             height=max(260, len(cats) * 36 + 80),
         )
         return _figure_json(fig)
@@ -308,8 +307,8 @@ class ReportGenerator:
 
         base_vals = [results.base_scores[c].mean_score for c in categories]
         ft_vals = [results.ft_scores[c].mean_score for c in categories]
-        base_err = [results.base_scores[c].std_score or 0.0 for c in categories]
-        ft_err = [results.ft_scores[c].std_score or 0.0 for c in categories]
+        base_err = [results.base_scores[c].std_score for c in categories]
+        ft_err = [results.ft_scores[c].std_score for c in categories]
 
         fig = go.Figure()
         fig.add_trace(
@@ -317,12 +316,12 @@ class ReportGenerator:
                 name="Base Model",
                 x=categories,
                 y=base_vals,
-                marker=dict(color="#6366F1", cornerradius=4),
+                marker=dict(color="#496785", cornerradius=4),
                 error_y=dict(
                     type="data",
                     array=base_err,
                     visible=True,
-                    color="#6366F1",
+                    color="#496785",
                     thickness=1.5,
                     width=4,
                 ),
@@ -333,19 +332,24 @@ class ReportGenerator:
                 name="Fine-tuned",
                 x=categories,
                 y=ft_vals,
-                marker=dict(color="#10B981", cornerradius=4),
+                marker=dict(color="#167565", cornerradius=4),
                 error_y=dict(
-                    type="data", array=ft_err, visible=True, color="#10B981", thickness=1.5, width=4
+                    type="data", array=ft_err, visible=True, color="#167565", thickness=1.5, width=4
                 ),
             )
         )
         fig.update_layout(
             **_LAYOUT_DEFAULTS,
             barmode="group",
-            xaxis=dict(title="Category", gridcolor="#F1F5F9"),
-            yaxis=dict(title="Score", range=[0, 1.05], gridcolor="#F1F5F9", tickformat=".0%"),
-            legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5),
-            height=380,
+            xaxis=dict(
+                automargin=True,
+                gridcolor="#dbe3e2",
+                tickvals=categories,
+                ticktext=[category.replace("_", "<br>") for category in categories],
+            ),
+            yaxis=dict(title="Score", range=[0, 1.05], gridcolor="#dbe3e2", tickformat=".0%"),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+            height=300,
         )
         return _figure_json(fig)
 
@@ -374,7 +378,7 @@ class ReportGenerator:
     def _build_cka_figure(self, cka: CKAReport) -> str:
         layers = list(cka.per_layer_cka.keys())
         values = list(cka.per_layer_cka.values())
-        colors = ["#10B981" if v >= 0.9 else "#F59E0B" if v >= 0.7 else "#EF4444" for v in values]
+        colors = ["#167565" if v >= 0.9 else "#9a650e" if v >= 0.7 else "#a64b23" for v in values]
 
         fig = go.Figure()
         fig.add_trace(
@@ -387,13 +391,13 @@ class ReportGenerator:
                 textfont=dict(size=10),
             )
         )
-        fig.add_hline(y=cka.mean_cka, line_dash="dash", line_color="#6366F1", opacity=0.7)
+        fig.add_hline(y=cka.mean_cka, line_dash="dash", line_color="#496785", opacity=0.7)
         fig.update_layout(
             **_LAYOUT_DEFAULTS,
             title=dict(text="CKA Similarity per Layer", font=dict(size=14)),
-            xaxis=dict(title="Layer", gridcolor="#F1F5F9", tickangle=-45),
-            yaxis=dict(title="CKA Score", range=[0, 1.1], gridcolor="#F1F5F9"),
-            height=360,
+            xaxis=dict(title="Layer", gridcolor="#dbe3e2", tickangle=-45),
+            yaxis=dict(title="CKA Score", range=[0, 1.1], gridcolor="#dbe3e2"),
+            height=310,
         )
         return _figure_json(fig)
 
@@ -405,7 +409,7 @@ class ReportGenerator:
                 go.Histogram(
                     x=ppl.base_ppls,
                     name="Base Model",
-                    marker_color="rgba(99, 102, 241, 0.6)",
+                    marker_color="rgba(73, 103, 133, 0.6)",
                     nbinsx=40,
                 )
             )
@@ -414,7 +418,7 @@ class ReportGenerator:
                 go.Histogram(
                     x=ppl.ft_ppls,
                     name="Fine-tuned",
-                    marker_color="rgba(16, 185, 129, 0.6)",
+                    marker_color="rgba(22, 117, 101, 0.6)",
                     nbinsx=40,
                 )
             )
@@ -422,11 +426,11 @@ class ReportGenerator:
         fig.update_layout(
             **_LAYOUT_DEFAULTS,
             title=dict(text="Perplexity Distribution", font=dict(size=14)),
-            xaxis=dict(title="Perplexity", gridcolor="#F1F5F9"),
-            yaxis=dict(title="Count", gridcolor="#F1F5F9"),
+            xaxis=dict(title="Perplexity", gridcolor="#dbe3e2"),
+            yaxis=dict(title="Count", gridcolor="#dbe3e2"),
             barmode="overlay",
             legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5),
-            height=360,
+            height=310,
         )
         fig.add_annotation(
             x=0.98,
@@ -458,24 +462,24 @@ class ReportGenerator:
                 x=layers,
                 y=ranks,
                 mode="lines+markers",
-                line=dict(color="#6366F1", width=2),
-                marker=dict(size=6, color="#6366F1"),
+                line=dict(color="#496785", width=2),
+                marker=dict(size=6, color="#496785"),
                 name="Effective Rank",
             )
         )
         fig.add_hline(
             y=spectral.mean_effective_rank,
             line_dash="dash",
-            line_color="#F59E0B",
+            line_color="#9a650e",
             opacity=0.7,
             annotation_text=f"Mean: {spectral.mean_effective_rank:.1f}",
         )
         fig.update_layout(
             **_LAYOUT_DEFAULTS,
             title=dict(text="Effective Rank per Layer", font=dict(size=14)),
-            xaxis=dict(title="Layer", gridcolor="#F1F5F9", tickangle=-45),
-            yaxis=dict(title="Effective Rank", gridcolor="#F1F5F9"),
-            height=360,
+            xaxis=dict(title="Layer", gridcolor="#dbe3e2", tickangle=-45),
+            yaxis=dict(title="Effective Rank", gridcolor="#dbe3e2"),
+            height=310,
         )
         return _figure_json(fig)
 
@@ -488,7 +492,7 @@ class ReportGenerator:
                 x=[0, 1],
                 y=[0, 1],
                 mode="lines",
-                line=dict(color="#94A3B8", dash="dash", width=1),
+                line=dict(color="#607584", dash="dash", width=1),
                 name="Perfect",
                 showlegend=False,
             )
@@ -501,7 +505,7 @@ class ReportGenerator:
                         x=cal.per_bin_confidence,
                         y=cal.per_bin_accuracy_base,
                         mode="lines+markers",
-                        line=dict(color="#6366F1", width=2),
+                        line=dict(color="#496785", width=2),
                         marker=dict(size=6),
                         name=f"Base (ECE={cal.base_ece:.3f})",
                     )
@@ -512,7 +516,7 @@ class ReportGenerator:
                         x=cal.per_bin_confidence_ft or cal.per_bin_confidence,
                         y=cal.per_bin_accuracy_ft,
                         mode="lines+markers",
-                        line=dict(color="#10B981", width=2),
+                        line=dict(color="#167565", width=2),
                         marker=dict(size=6),
                         name=f"Fine-tuned (ECE={cal.ft_ece:.3f})",
                     )
@@ -521,10 +525,10 @@ class ReportGenerator:
         fig.update_layout(
             **_LAYOUT_DEFAULTS,
             title=dict(text="Reliability Diagram", font=dict(size=14)),
-            xaxis=dict(title="Confidence", range=[0, 1], gridcolor="#F1F5F9"),
-            yaxis=dict(title="Accuracy", range=[0, 1], gridcolor="#F1F5F9"),
+            xaxis=dict(title="Confidence", range=[0, 1], gridcolor="#dbe3e2"),
+            yaxis=dict(title="Accuracy", range=[0, 1], gridcolor="#dbe3e2"),
             legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5),
-            height=360,
+            height=310,
         )
         return _figure_json(fig)
 
@@ -532,7 +536,7 @@ class ReportGenerator:
         layers = list(act.per_layer_cosine_sim.keys())
         values = list(act.per_layer_cosine_sim.values())
         drift = [1.0 - v for v in values]
-        colors = ["#10B981" if d < 0.05 else "#F59E0B" if d < 0.15 else "#EF4444" for d in drift]
+        colors = ["#167565" if d < 0.05 else "#9a650e" if d < 0.15 else "#a64b23" for d in drift]
 
         fig = go.Figure()
         fig.add_trace(
@@ -548,9 +552,9 @@ class ReportGenerator:
         fig.update_layout(
             **_LAYOUT_DEFAULTS,
             title=dict(text="Activation Drift per Layer", font=dict(size=14)),
-            xaxis=dict(title="Layer", gridcolor="#F1F5F9", tickangle=-45),
-            yaxis=dict(title="Drift (1 - cosine sim)", gridcolor="#F1F5F9"),
-            height=360,
+            xaxis=dict(title="Layer", gridcolor="#dbe3e2", tickangle=-45),
+            yaxis=dict(title="Drift (1 - cosine sim)", gridcolor="#dbe3e2"),
+            height=310,
         )
         return _figure_json(fig)
 
@@ -590,11 +594,11 @@ class ReportGenerator:
         }
         max_points = {key_labels[key]: weight for key, weight in weights.items()}
         colors = {
-            "Target": "#10B981",
-            "Retention": "#6366F1",
+            "Target": "#167565",
+            "Retention": "#496785",
             "Safety": "#3B82F6",
-            "Selectivity": "#F59E0B",
-            "BWT": "#EF4444",
+            "Selectivity": "#9a650e",
+            "BWT": "#a64b23",
         }
 
         fig = go.Figure()
@@ -625,7 +629,7 @@ class ReportGenerator:
                 font=dict(size=14),
             ),
             barmode="stack",
-            xaxis=dict(title="Points", range=[0, 102], gridcolor="#F1F5F9"),
+            xaxis=dict(title="Points", range=[0, 102], gridcolor="#dbe3e2"),
             yaxis=dict(title=""),
             height=180,
             legend=dict(orientation="h", yanchor="bottom", y=-0.55, xanchor="center", x=0.5),

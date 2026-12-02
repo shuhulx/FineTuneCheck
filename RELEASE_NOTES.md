@@ -1,4 +1,10 @@
-# FineTuneCheck 3.0.0.post1
+# FineTuneCheck 3.0.2
+
+HTML reports bring comparisons and figures forward and keep detailed source records available for inspection.
+
+The README now plots measured monitor results for EvilMath and ASVspoof. The [figure guide](docs/figures.md) lists the underlying counts and explains how to reproduce the plots.
+
+## FineTuneCheck 3.0.0.post1
 
 This documentation update adds a CPU inference example, clarifies optional backend requirements and makes report previews available on PyPI. It retains the 3.0.0 evaluation methods, dependencies and supported Python versions.
 

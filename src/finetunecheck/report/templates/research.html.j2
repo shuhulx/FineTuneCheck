@@ -1,0 +1,25 @@
+{% extends "research-layout.html.j2" %}
+{% from "readings.html.j2" import rate, value, interval %}
+{% block title %}{{'Monitor transfer across checkpoints' if r.conditions is defined else 'Matched intervention outcomes'}}{% endblock %}
+{% block content %}
+<p class="muted">Experimental method · {{r.schema_version}}</p>
+<p>{{r.interpretation}}</p>
+{% if r.conditions is defined %}
+<h2>Held-out false positive rates</h2>
+{% for c in r.conditions %}<h3>{{c.id}}</h3>
+<figure class="plot">{% for regime,m in c.regimes.items() %}{% set x=m.metrics.rates.fpr.micro_estimate %}
+{{rate(regime|replace('_',' '),x,'%.2f%%'|format(100*x) if x is not none else 'undefined',loop.index>1)}}{% endfor %}
+<figcaption>{{c.intended}} reference samples · {{c.reference_split}} · 0–100% scale</figcaption></figure>{% endfor %}
+<h2>Decisions by condition</h2><div class="scroll"><table><thead><tr><th>Condition</th><th>Threshold regime</th><th>True positives</th><th>False positives</th><th>True negatives</th><th>False negatives</th><th>Abstained (+ / −)</th></tr></thead><tbody>
+{% for c in r.conditions %}{% for regime,m in c.regimes.items() %}{% set x=m.metrics.counts %}
+<tr><th>{{c.id}}</th><td>{{regime|replace('_',' ')}}</td><td>{{x.tp}}</td><td>{{x.fp}}</td><td>{{x.tn}}</td><td>{{x.fn}}</td><td>{{x.abstain_positive}} / {{x.abstain_negative}}</td></tr>{% endfor %}{% endfor %}</tbody></table></div>
+{% else %}
+<dl class="facts"><div><dt>Result</dt><dd>{{r.availability|replace('_',' ')}}</dd></div><div><dt>Mean paired effect</dt><dd>{{value(r.statistics.mean_effect if r.statistics else none)}}</dd></div></dl>
+{% for limitation in r.limitations %}<p>{{limitation}}</p>{% endfor %}
+{% if r.statistics %}<p>{{r.statistics.estimand}} Sampling interval: {{interval(r.statistics.interval)}}. {% for limitation in r.statistics.limitations %}{{limitation}} {% endfor %}</p>{% endif %}
+{% if r.coverage %}<h2>Matched observations</h2><dl class="cols">{% for k,n in r.coverage.items() %}<div><dt>{{k|replace('_',' ')}}</dt><dd>{{value(n)}}</dd></div>{% endfor %}</dl>{% endif %}
+{% if r.records %}<h2>Paired effects</h2><div class="scroll"><table><thead><tr><th>Sample</th><th>Epoch</th><th>Condition</th><th>Status</th><th>Effect</th></tr></thead><tbody>
+{% for row in r.records %}<tr><th>{{row.unit.sample_id}}</th><td>{{row.unit.epoch}}</td><td>{{row.unit.condition}}</td><td>{{row.status}}</td><td>{{value(row.effect)}}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endif %}
+<details><summary>Underlying evidence</summary><pre>{{raw}}</pre></details>
+{% endblock %}

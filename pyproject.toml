@@ -77,8 +77,8 @@ all = [
 Homepage = "https://github.com/shuhulx/FineTuneCheck"
 Repository = "https://github.com/shuhulx/FineTuneCheck"
 Issues = "https://github.com/shuhulx/FineTuneCheck/issues"
-Documentation = "https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/README.md"
-Changelog = "https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0.post1/CHANGELOG.md"
+Documentation = "https://github.com/shuhulx/FineTuneCheck/blob/v3.0.2/README.md"
+Changelog = "https://github.com/shuhulx/FineTuneCheck/blob/v3.0.2/CHANGELOG.md"
 
 [project.scripts]
 ftcheck = "finetunecheck.cli:app"

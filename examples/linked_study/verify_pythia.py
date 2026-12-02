@@ -750,6 +750,7 @@ def render(bundle, r):
         )
         obs = s["observation"] or {}
         headline = ""
+        chart = ""
         if name == "endpoint" and obs:
             headline = f"{obs['baseline_correct']:.0f}/{obs['paired_items']} → {obs['candidate_correct']:.0f}/{obs['paired_items']} correct. {obs['changed_coordinates']:,} coordinates changed."
         if name == "affine" and obs:
@@ -758,6 +759,21 @@ def render(bundle, r):
             headline = f"{obs['hooks']} hooks. Observed linear CKA spans {min(obs['cka_range']):.3f} to {max(obs['cka_range']):.3f} on {obs['samples']} prompts."
         if name == "ranking" and obs:
             headline = f"{obs['distinct_operations']} single-matrix restoration outcomes. Six held-out MLP depths."
+            shares = {
+                **obs["budget_one_heldout_fractions"],
+                "uniform expectation": obs["budget_one_uniform_random_fraction"],
+            }
+            rows = "".join(
+                f'<div class="reading"><span>{html.escape(label.replace("_", " "))}</span>'
+                f'<meter aria-hidden="true" min="0" max="1" value="{fraction:.9f}"></meter>'
+                f"<strong>{fraction:.2%}</strong></div>"
+                for label, fraction in shares.items()
+                if fraction is not None
+            )
+            chart = (
+                "<figure><figcaption>Fraction of measured effect recovered at a budget "
+                "of one held-out MLP restoration (0 to 100%)</figcaption>" + rows + "</figure>"
+            )
         if name == "transfer" and obs:
             headline = (
                 "Frozen true positives / false positives by checkpoint: "
@@ -768,15 +784,31 @@ def render(bundle, r):
                 + "."
             )
         blocks.append(
-            f"<section><h2>{name}: {s['status']}</h2><p>{html.escape(headline)}</p><p>{html.escape(obs.get('scope', ''))}</p><details><summary>Numerical evidence</summary><pre>{html.escape(text)}</pre></details><details><summary>Source files</summary>{links}</details></section>"
+            f"<section><h2>{html.escape(name.capitalize())}</h2><p>{html.escape(s['status'])}</p>"
+            f"<p><strong>{html.escape(headline)}</strong></p><p>{html.escape(obs.get('scope', ''))}</p>"
+            f"{chart}<details><summary>Numerical evidence</summary><pre>{html.escape(text)}</pre>"
+            f"</details><details><summary>Source files</summary>{links}</details></section>"
         )
     write(bundle / "study.json", r)
     write_text(
         bundle / "study.html",
-        '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pythia multi-evidence study</title><style>body{max-width:62rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere;font:16px/1.5 system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f6;padding:1rem}a{display:inline-block;margin:.2rem}</style><h1>Pythia multi-evidence study</h1><p>'
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
+        'content="width=device-width,initial-scale=1"><title>Pythia multi-evidence study</title>'
+        "<style>*{box-sizing:border-box}body{max-width:58rem;margin:1.5rem auto;padding:0 1rem;"
+        "color:#243447;overflow-wrap:anywhere;font:16px/1.45 system-ui,sans-serif}"
+        "header{border-top:4px solid #167565;padding-top:.6rem}header small{color:#167565;font-weight:bold}"
+        "h1,h2{line-height:1.15;margin:.4rem 0}section{padding:.8rem 0;border-top:1px solid #d6dedc}"
+        "p,figure{margin:.45rem 0}pre{white-space:pre-wrap;max-height:25rem;overflow:auto;"
+        "background:#f2f5f4;padding:.6rem}a{display:inline-block;margin:.2rem;color:#155b72}"
+        "summary{cursor:pointer;font-weight:600;padding:.25rem 0}figcaption{font-weight:600}"
+        ".reading{display:grid;grid-template-columns:1.6fr 2fr auto;align-items:center;"
+        "gap:.7rem;margin:.3rem 0;font-variant-numeric:tabular-nums}meter{width:100%;accent-color:#167565}"
+        "</style></head><body><main><header><small>FineTuneCheck · Experimental study</small>"
+        "<h1>Pythia multi-evidence study</h1></header><p>"
         + html.escape(r["interpretation"])
         + "</p>"
-        + "".join(blocks),
+        + "".join(blocks)
+        + "</main></body></html>",
     )
 
 

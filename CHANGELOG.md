@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.2
+
+- Update HTML evaluation, comparison and research reports with compact tables, clearer figures and expandable evidence. The reports retain their measurements, uncertainty and provenance.
+
+- Show paired EvilMath monitor disagreements and ASVspoof false alarms in the README, with counts, data sources and a plotting script.
+
 ## 3.0.0.post1
 
 - Refresh the installation guide, live inference example and report previews. Link the EvilMath reproduction, monitor studies and optional backend requirements from the package description. Evaluation methods and runtime dependencies are unchanged.

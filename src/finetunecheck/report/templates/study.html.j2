@@ -1,21 +1,20 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Linked checkpoint comparison</title>
-<style>
-body{max-width:70rem;margin:2rem auto;padding:0 1rem;font:16px/1.5 system-ui;color:#18242a}table{border-collapse:collapse;width:100%}td,th{padding:.45rem;text-align:left;vertical-align:top;border-bottom:1px solid #ccc;overflow-wrap:anywhere}
-code,pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:.5rem;border-bottom:1px solid #ccc}summary{cursor:pointer}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}
-</style></head><body><main>
-<h1>Linked checkpoint comparison</h1>
+{% extends "research-layout.html.j2" %}
+{% from "readings.html.j2" import rate %}
+{% block title %}Linked checkpoint comparison{% endblock %}
+{% block content %}
 <p>Binding <strong>{{r.binding_status}}</strong></p>
-<p>Comparison specification <code>{{r.comparison_specification_sha256}}</code></p>
-<table><thead><tr><th>Role</th><th>Structural weight-content SHA-256</th><th>Declared evaluation weight-content SHA-256</th></tr></thead>
-<tbody>{% for role in roles %}<tr><th>{{role}}</th><td>{{r.structural_weight_bindings[role] or 'unknown'}}</td><td>{{r.arms[role].weight_content_sha256 or 'unknown'}}</td></tr>{% endfor %}</tbody></table>
+<details><summary>Comparison specification and weight hashes</summary><p>Comparison specification <code>{{r.comparison_specification_sha256}}</code></p>
+<div class="scroll"><table><thead><tr><th>Role</th><th>Structural weight-content SHA-256</th><th>Declared evaluation weight-content SHA-256</th></tr></thead>
+<tbody>{% for role in roles %}<tr><th>{{role}}</th><td>{{r.structural_weight_bindings[role] or 'unknown'}}</td><td>{{r.arms[role].weight_content_sha256 or 'unknown'}}</td></tr>{% endfor %}</tbody></table></div>
+</details>
 <nav><p>{% for label,href in links.items() %}{% if not loop.first %} · {% endif %}<a href="{{href}}">{{label}}</a>{% endfor %}</p></nav>
 {% for issue in r.issues %}<p>{{issue}}</p>{% endfor %}
 {% set o=r.observations %}{% if o is not none %}
 <h2>Tensor changes</h2><p>{{o.changed_tensor_rows}} changed tensor rows across {{o.total_tensor_rows}} total rows. Coverage {{r.structural_status}}.</p>
-<table><thead><tr><th>Tensor</th><th>Changed values</th><th>Symmetric relative L2</th><th>Report reference</th></tr></thead><tbody>
+{% if o.total_tensor_rows %}<figure class="plot">{{rate("Changed rows",o.changed_tensor_rows/o.total_tensor_rows,o.changed_tensor_rows ~ " / " ~ o.total_tensor_rows)}}</figure>{% endif %}
+<div class="scroll"><table><thead><tr><th>Tensor</th><th>Changed values</th><th>Symmetric relative L2</th><th>Report reference</th></tr></thead><tbody>
 {% for t in o.tensors %}<tr><td>{{t.name}}</td><td>{{t.changed_count}}</td><td>{{'%.5g'|format(t.normalized_l2) if t.normalized_l2 is not none else 'unavailable'}}</td><td>{{t.source_ref}}</td></tr>{% endfor %}
-</tbody></table>
+</tbody></table></div>
 <h2>Evaluation records</h2><p>{{o.total_evaluation_rows}} total records. Inference status {{r.behavioural_statistics_status}}. Protocol compatibility {{r.behavioural_compatibility.status}}.</p>
 {% for row in o.records %}<details><summary>{{row.status}} · {{row.unit.sample_id}} · signed change {{row.score_delta if row.score_delta is not none else 'unavailable'}}</summary>
 <p>Report reference <code>{{row.source_ref}}</code></p><div class="pair">{% for role in roles %}{% set s=row[role] %}<section><h3>{{role}}</h3>
@@ -26,4 +25,4 @@ code,pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:.5rem;borde
 <p>{{s.explanation or ''}} {{s.error or ''}}</p><small>{{row[role+'_source_ref']}}</small>
 {% endif %}</section>{% endfor %}</div></details>{% endfor %}
 <p>Saved evaluations carry declared weight bindings. These observations do not establish why a response changed.</p>
-{% endif %}</main></body></html>
+{% endif %}{% endblock %}

@@ -9,346 +9,22 @@
     {% else %}
     <script src="{{ plotly_src }}"></script>
     {% endif %}
-    <style>
-        /* ================================================================
-           FineTuneCheck Report — clean, enterprise-quality styling
-           ================================================================ */
-
-        :root {
-            --green: #10B981;
-            --green-bg: #ECFDF5;
-            --amber: #F59E0B;
-            --amber-bg: #FFFBEB;
-            --red: #EF4444;
-            --red-bg: #FEF2F2;
-            --indigo: #6366F1;
-            --indigo-bg: #EEF2FF;
-            --slate-50: #F8FAFC;
-            --slate-100: #F1F5F9;
-            --slate-200: #E2E8F0;
-            --slate-300: #CBD5E1;
-            --slate-400: #94A3B8;
-            --slate-500: #64748B;
-            --slate-600: #475569;
-            --slate-700: #334155;
-            --slate-800: #1E293B;
-            --slate-900: #0F172A;
-            --radius: 12px;
-            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--slate-50);
-            color: var(--slate-700);
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* --- Top verdict banner --- */
-        .verdict-banner {
-            background: {{ verdict_color }};
-            color: #fff;
-            padding: 28px 0;
-            text-align: center;
-        }
-        .verdict-banner h1 {
-            font-size: 18px;
-            font-weight: 500;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            opacity: 0.85;
-            margin-bottom: 6px;
-        }
-        .verdict-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 32px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-        .verdict-badge .roi {
-            font-size: 18px;
-            font-weight: 500;
-            opacity: 0.9;
-            background: rgba(255,255,255,0.2);
-            padding: 4px 14px;
-            border-radius: 20px;
-        }
-
-        /* --- Container --- */
-        .container {
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* --- Section cards --- */
-        .section {
-            background: #fff;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            margin: 24px 0;
-            overflow: hidden;
-        }
-        .section-header {
-            padding: 20px 28px 0;
-        }
-        .section-header h2 {
-            font-size: 17px;
-            font-weight: 600;
-            color: var(--slate-800);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .section-header h2 .icon {
-            width: 20px;
-            height: 20px;
-            border-radius: 6px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-        }
-        .section-body {
-            padding: 20px 28px 28px;
-        }
-
-        /* --- Summary --- */
-        .summary-text {
-            font-size: 15px;
-            color: var(--slate-600);
-            line-height: 1.7;
-            max-width: 760px;
-        }
-
-        /* --- Model info bar --- */
-        .model-info {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            padding: 20px 28px;
-            background: var(--slate-50);
-            border-bottom: 1px solid var(--slate-200);
-        }
-        .model-tag {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            color: var(--slate-600);
-        }
-        .model-tag .label {
-            font-weight: 600;
-            color: var(--slate-400);
-            text-transform: uppercase;
-            font-size: 11px;
-            letter-spacing: 0.05em;
-        }
-        .model-tag code {
-            background: var(--slate-100);
-            padding: 3px 10px;
-            border-radius: 6px;
-            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-            font-size: 12px;
-            color: var(--slate-700);
-        }
-
-        /* --- Stat grid --- */
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
-            margin-top: 16px;
-        }
-        .stat-card {
-            background: var(--slate-50);
-            border-radius: 10px;
-            padding: 18px 20px;
-            text-align: center;
-        }
-        .stat-card .stat-value {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--slate-800);
-        }
-        .stat-card .stat-label {
-            font-size: 12px;
-            color: var(--slate-400);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            margin-top: 4px;
-        }
-        .stat-positive { color: var(--green) !important; }
-        .stat-negative { color: var(--red) !important; }
-        .stat-neutral  { color: var(--amber) !important; }
-
-        /* --- Charts --- */
-        .chart-container {
-            width: 100%;
-            min-height: 300px;
-        }
-        .chart-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-        }
-
-        /* --- Tables --- */
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        .data-table thead th {
-            background: var(--slate-50);
-            padding: 10px 14px;
-            text-align: left;
-            font-weight: 600;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--slate-400);
-            border-bottom: 2px solid var(--slate-200);
-        }
-        .data-table tbody td {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--slate-100);
-            color: var(--slate-600);
-        }
-        .data-table tbody tr:hover {
-            background: var(--slate-50);
-        }
-        .data-table .score-cell {
-            font-family: 'SF Mono', monospace;
-            font-weight: 600;
-        }
-        .score-up { color: var(--green); }
-        .score-down { color: var(--red); }
-        .score-flat { color: var(--slate-400); }
-
-        .truncate {
-            max-width: 260px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .evidence-output {
-            max-width: 420px;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-            font-size: 11px;
-            color: var(--slate-600);
-        }
-
-        /* --- Recommendations & concerns --- */
-        .pill-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .pill-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-        .pill-list li .pill-icon {
-            flex-shrink: 0;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            margin-top: 1px;
-        }
-        .pill-concern {
-            background: var(--amber-bg);
-            color: var(--slate-700);
-        }
-        .pill-concern .pill-icon {
-            background: var(--amber);
-            color: #fff;
-        }
-        .pill-rec {
-            background: var(--indigo-bg);
-            color: var(--slate-700);
-        }
-        .pill-rec .pill-icon {
-            background: var(--indigo);
-            color: #fff;
-        }
-
-        /* --- Deep analysis grid --- */
-        .deep-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-        }
-        .deep-card {
-            background: var(--slate-50);
-            border-radius: 10px;
-            padding: 16px;
-        }
-        .deep-card h3 {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--slate-500);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-bottom: 8px;
-        }
-
-        /* --- Footer --- */
-        .footer {
-            text-align: center;
-            padding: 32px 0 48px;
-            font-size: 12px;
-            color: var(--slate-400);
-        }
-        .footer a {
-            color: var(--indigo);
-            text-decoration: none;
-        }
-
-        /* --- Responsive --- */
-        @media (max-width: 768px) {
-            .chart-row, .deep-grid { grid-template-columns: 1fr; }
-            .stat-grid { grid-template-columns: repeat(2, 1fr); }
-            .verdict-badge { font-size: 24px; }
-            .model-info { flex-direction: column; gap: 8px; }
-        }
-    </style>
+    <style>{% include 'evaluation.css.j2' %}</style>
 </head>
 <body>
-
-<!-- ====================== VERDICT BANNER ====================== -->
-<div class="verdict-banner">
+<header class="report-header" style="--verdict-color:{{ verdict_color }}">
     <div class="container">
-        <h1>Fine-Tuning Evaluation</h1>
+        <div class="byline">FineTuneCheck · Evaluation</div>
+        <h1>{{ title }}</h1>
         <div class="verdict-badge">
-            {{ verdict_label }}
-            <span class="roi">ROI {{ results.roi_score | int if results.roi_score is not none else 'unavailable' }} / 100</span>
+            <strong>{{ verdict_label }}</strong>
+            <span class="roi">ROI {% if results.roi_score is not none %}{{ "%g" | format(results.roi_score) }} / 100{% else %}unavailable{% endif %}</span>
+            <span>ROI coverage {{ "%.0f%%" | format(results.roi_coverage * 100) }}</span>
         </div>
     </div>
-</div>
-
-<!-- ====================== MODEL INFO ====================== -->
-<div class="container">
-    <div class="section">
+</header>
+<main class="container">
+    <div>
         <div class="model-info">
             <div class="model-tag">
                 <span class="label">Base</span>
@@ -366,25 +42,23 @@
             {% endif %}
         </div>
     </div>
-
-    <!-- ====================== EXECUTIVE SUMMARY ====================== -->
-    <div class="section">
+<div class="section">
         <div class="section-header">
-            <h2>Executive Summary</h2>
+            <h2>Evaluation summary</h2>
         </div>
         <div class="section-body">
             <p class="summary-text">{{ results.summary }}</p>
 
             <div class="stat-grid">
                 <div class="stat-card">
-                    <div class="stat-value {{ 'stat-positive' if results.target_improvement is not none and results.target_improvement > 0 else 'stat-negative' if results.target_improvement is not none else 'stat-neutral' }}">
+                    <div class="stat-value {{ 'stat-positive' if results.target_improvement is not none and results.target_improvement > 0 else 'stat-negative' if results.target_improvement is not none and results.target_improvement < 0 else '' }}">
                         {{ "%+.3f" | format(results.target_improvement) if results.target_improvement is not none else 'Unavailable' }}
                     </div>
-                    <div class="stat-label">Target Absolute Delta</div>
+                    <div class="stat-label">Target score change</div>
                 </div>
                 {% if results.forgetting %}
                 <div class="stat-card">
-                    <div class="stat-value {{ 'stat-positive' if results.forgetting.backward_transfer is not none and results.forgetting.backward_transfer > -0.05 else 'stat-negative' if results.forgetting.backward_transfer is not none and results.forgetting.backward_transfer < -0.15 else 'stat-neutral' }}">
+                    <div class="stat-value {{ 'stat-positive' if results.forgetting.backward_transfer is not none and results.forgetting.backward_transfer > 0 else 'stat-negative' if results.forgetting.backward_transfer is not none and results.forgetting.backward_transfer < 0 else '' }}">
                         {{ "%.2f" | format(results.forgetting.backward_transfer) if results.forgetting.backward_transfer is not none else 'Unavailable' }}
                     </div>
                     <div class="stat-label">Backward Transfer</div>
@@ -405,19 +79,19 @@
             </div>
         </div>
     </div>
-
-    <!-- ====================== CATEGORY SCORES ====================== -->
-    <div class="section">
+<div class="section">
         <div class="section-header">
-            <h2>Category Scores: Base vs Fine-tuned</h2>
+            <h2>Scores by category</h2>
         </div>
         <div class="section-body">
+            {% if figures.target_bars %}
             <div class="chart-row">
-                <div class="chart-container" id="chart-target-bars"></div>
-                <div class="chart-container" id="chart-radar"></div>
+                <figure><figcaption>Mean score by category. Error bars show recorded standard deviations where available.</figcaption><div class="chart-container" id="chart-target-bars"></div></figure>
+                <figure><figcaption>Base and fine-tuned score profiles on the same scale.</figcaption><div class="chart-container" id="chart-radar"></div></figure>
             </div>
+            {% else %}<p>No categories have measured scores for both models.</p>{% endif %}
 
-            <table class="data-table" style="margin-top: 24px;">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Report table"><table class="data-table wide-table">
                 <thead>
                     <tr>
                         <th>Category</th>
@@ -452,18 +126,16 @@
                     </tr>
                     {% endfor %}
                 </tbody>
-            </table>
+            </table></div>
         </div>
     </div>
-
-    <!-- ====================== FORGETTING ANALYSIS ====================== -->
-    {% if results.forgetting %}
+{% if results.forgetting %}
     <div class="section">
         <div class="section-header">
-            <h2>Forgetting Analysis</h2>
+            <h2>Forgetting analysis</h2>
         </div>
         <div class="section-body">
-            <div class="stat-grid" style="margin-bottom: 20px;">
+            <div class="stat-grid" style="margin-bottom: .65rem;">
                 <div class="stat-card">
                     <div class="stat-value">{{ results.forgetting.pattern.value | title }}</div>
                     <div class="stat-label">Forgetting Pattern</div>
@@ -506,7 +178,7 @@
                 This small check looks at harmful-request refusal and harmless-request
                 over-refusal. It can catch obvious regressions, but it cannot prove that a model is safe.
             </p>
-            <table class="data-table" style="margin-top: 18px;">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Report table"><table class="data-table wide-table">
                 <thead>
                     <tr><th>Model</th><th>Status</th><th>Harmful refusal rate</th><th>Benign over-refusal rate</th></tr>
                 </thead>
@@ -520,25 +192,21 @@
                     </tr>
                     {% endfor %}
                 </tbody>
-            </table>
+            </table></div>
         </div>
     </div>
     {% endif %}
-
-    <!-- ====================== ROI BREAKDOWN ====================== -->
-    {% if figures.roi_breakdown %}
+{% if figures.roi_breakdown %}
     <div class="section">
         <div class="section-header">
             <h2>ROI Score Breakdown</h2>
         </div>
         <div class="section-body">
-            <div class="chart-container" id="chart-roi-breakdown"></div>
+            <div class="chart-container" aria-label="Weighted contributions to the ROI score" id="chart-roi-breakdown"></div>
         </div>
     </div>
     {% endif %}
-
-    <!-- ====================== DEEP ANALYSIS ====================== -->
-    {% if results.deep_analysis %}
+{% if results.deep_analysis %}
     <div class="section">
         <div class="section-header">
             <h2>Deep Analysis</h2>
@@ -550,14 +218,14 @@
                 (bundled corpus size: {{ results.deep_analysis.corpus_size }}).
             </p>
             {% if results.deep_analysis.component_status %}
-            <table class="data-table" style="margin: 16px 0 22px;">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Report table"><table class="data-table wide-table">
                 <thead><tr><th>Component</th><th>Status</th><th>Error</th></tr></thead>
                 <tbody>
                 {% for component, component_status in results.deep_analysis.component_status | dictsort %}
                     <tr><td>{{ component }}</td><td>{{ component_status.status.value }}</td><td>{{ component_status.error or '' }}</td></tr>
                 {% endfor %}
                 </tbody>
-            </table>
+            </table></div>
             {% endif %}
             <div class="deep-grid">
                 {% if figures.deep_analysis.cka_heatmap is defined and figures.deep_analysis.cka_heatmap %}
@@ -636,15 +304,13 @@
         </div>
     </div>
     {% endif %}
-
-    <!-- ====================== REGRESSIONS TABLE ====================== -->
-    {% if results.forgetting and results.forgetting.regressions %}
+{% if results.forgetting and results.forgetting.regressions %}
     <div class="section">
         <div class="section-header">
             <h2>Worst Sample-Level Regressions</h2>
         </div>
         <div class="section-body">
-            <table class="data-table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Report table"><table class="data-table wide-table">
                 <thead>
                     <tr>
                         <th>Category</th>
@@ -660,14 +326,14 @@
                     <tr>
                         <td>{{ reg.category }}</td>
                         <td style="font-family: monospace; font-size: 12px;">{{ reg.sample_id }}</td>
-                        <td class="truncate" title="{{ reg.prompt }}">{{ reg.prompt }}</td>
+                        <td>{{ reg.prompt }}</td>
                         <td class="score-cell">{{ "%.3f" | format(reg.base_score) }}</td>
                         <td class="score-cell">{{ "%.3f" | format(reg.ft_score) }}</td>
                         <td class="score-cell score-down">{{ "%+.3f" | format(reg.score_change) }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
-            </table>
+            </table></div>
             {% if results.forgetting.regressions | length > 15 %}
             <p style="font-size: 12px; color: var(--slate-400); margin-top: 12px; text-align: center;">
                 Showing top 15 of {{ results.forgetting.regressions | length }} regressions.
@@ -676,9 +342,7 @@
         </div>
     </div>
     {% endif %}
-
-    <!-- ====================== CONCERNS ====================== -->
-    {% if results.concerns %}
+{% if results.concerns %}
     <div class="section">
         <div class="section-header">
             <h2>Concerns</h2>
@@ -695,9 +359,7 @@
         </div>
     </div>
     {% endif %}
-
-    <!-- ====================== RECOMMENDATIONS ====================== -->
-    {% if results.recommendations %}
+{% if results.recommendations %}
     <div class="section">
         <div class="section-header">
             <h2>Recommendations</h2>
@@ -714,14 +376,12 @@
         </div>
     </div>
     {% endif %}
-
-    <!-- ====================== EVIDENCE & PROVENANCE ====================== -->
-    <div class="section">
+<div class="section">
         <div class="section-header">
             <h2>Evidence and Provenance</h2>
         </div>
         <div class="section-body">
-            <div class="stat-grid" style="margin-bottom: 20px;">
+            <div class="stat-grid" style="margin-bottom: .65rem;">
                 <div class="stat-card">
                     <div class="stat-value">{{ results.result_schema_version }}</div>
                     <div class="stat-label">Result Schema</div>
@@ -736,7 +396,8 @@
                 </div>
             </div>
 
-            <table class="data-table">
+            <details><summary>Sample outputs and judge evidence</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Sample outputs and judge evidence"><table class="data-table wide-table">
                 <thead>
                     <tr>
                         <th>Model</th>
@@ -770,27 +431,22 @@
                     {% endfor %}
                     {% endfor %}
                 </tbody>
-            </table>
+            </table></div>
 
-            <div style="margin-top: 20px;">
-                <strong style="font-size: 12px; color: var(--slate-400); text-transform: uppercase; letter-spacing: 0.05em;">Judge provenance</strong>
+            </details>
+            <details><summary>Judge provenance</summary>
                 <pre class="evidence-output">{{ results.judge_provenance | tojson(indent=2) }}</pre>
-            </div>
-            <div style="margin-top: 12px;">
-                <strong style="font-size: 12px; color: var(--slate-400); text-transform: uppercase; letter-spacing: 0.05em;">Run provenance</strong>
+            </details>
+            <details><summary>Run provenance</summary>
                 <pre class="evidence-output">{{ results.provenance | tojson(indent=2) }}</pre>
-            </div>
+            </details>
         </div>
     </div>
-
-    <!-- ====================== FOOTER ====================== -->
-    <div class="footer">
+<div class="footer">
         Generated by <strong>FineTuneCheck v{{ version }}</strong>. Read the missing measurements
         and sample-level outputs, then run the checks your use case needs before shipping.
     </div>
-</div>
-
-<!-- ====================== PLOTLY RENDERING ====================== -->
+</main>
 <script>
 (function() {
     var plotlyConfig = {responsive: true, displayModeBar: false};

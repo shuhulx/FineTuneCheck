@@ -1,81 +1,130 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Held-out monitor evaluation</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:17px/1.5 system-ui;max-width:65rem;margin:3rem auto;padding:0 1rem;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><main><h1>Held-out monitor evaluation</h1><p>ASVspoof 2021 LA LFCC-GMM (official LFCC-GMM score release e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4)</p>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Held-out monitor evaluation</title>
+<style>
+:root{color-scheme:light;--ink:#243447;--muted:#4c5d65;--line:#d6dedc;--teal:#167565;--orange:#a64b23;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:62rem;margin:auto;padding:1.5rem clamp(1rem,4vw,2.5rem) 3rem}
+header{border-top:4px solid var(--teal);padding-top:.65rem}.brand{font-weight:650;font-size:.83rem;color:var(--teal)}
+h1,h2,h3{line-height:1.18;text-wrap:balance}h1{font-size:clamp(1.8rem,4vw,2.55rem);letter-spacing:-.035em;margin:.32rem 0 .6rem}
+h2{font-size:1.35rem;letter-spacing:-.015em;border-top:1px solid var(--line);padding-top:.9rem;margin:1.45rem 0 .55rem}
+h3{font-size:1.02rem;margin:.6rem 0 .25rem}p,ul,figure{margin:.4rem 0 .7rem}.muted,small,figcaption{color:var(--muted)}figcaption,.note{font-size:.9rem}
+a{color:#155b72;text-underline-offset:.18em}a:focus-visible,summary:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+table{width:100%;border-collapse:collapse;font-size:.91rem}th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}thead th{background:#f1f5f3;font-weight:600}th:first-child,td:first-child{padding-left:.35rem}
+.scroll{max-width:100%;overflow-x:auto}.cols,.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.5rem 1rem}
+dl{margin:.3rem 0}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.55rem 1rem;background:#f4f7f6;padding:.8rem 1rem;border-left:3px solid var(--teal)}
+dt{color:var(--muted);font-size:.84rem}dd{margin:0;font-weight:600}.facts dd{font-size:1.16rem}
+details{padding:.45rem 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:550}details[open]>summary{margin-bottom:.55rem}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere;font: .87rem/1.45 ui-monospace,monospace}
+pre{padding:.5rem .7rem;background:#f4f6f7;max-height:30rem;overflow:auto}
+.rate-row{display:grid;grid-template-columns:minmax(6rem,1.4fr) minmax(3rem,3fr) minmax(4rem,1fr);gap:.65rem;align-items:center;margin:.35rem 0;font-size:.91rem}
+.monitor-plot .rate-row{grid-template-columns:minmax(5rem,1fr) minmax(2rem,3fr) 8rem}.track{background:#e5ebe8;height:.65rem;position:relative;border-radius:2px;overflow:hidden}.fill{display:block;background:var(--teal);height:100%}.accent{background:var(--orange)}
+.signed::after{content:"";position:absolute;left:50%;top:0;height:100%;border-left:1px solid #586e70}.signed .fill{position:absolute}.gain{left:50%}.loss{right:50%;background:var(--orange)}.readout{text-align:right}.plot{max-width:46rem;margin:.7rem 0}.axis{font-size:.78rem;color:var(--muted)}.tag{color:var(--teal);font-weight:650}
+@media(max-width:36rem){main{padding-top:.8rem}th,td{padding:.38rem .25rem}.scroll table{min-width:30rem}.rate-row{grid-template-columns:minmax(5rem,1fr) minmax(2rem,1fr) auto}.facts{grid-template-columns:1fr 1fr;padding:.6rem}.pair,.cols{grid-template-columns:1fr}}
+@media print{main{max-width:none;padding:0}details,figure,tr{break-inside:avoid}.scroll{overflow:visible}}
+</style></head><body><main><header><div class="brand">FineTuneCheck</div><h1>Held-out monitor evaluation</h1></header>
+
+<p>ASVspoof 2021 LA LFCC-GMM</p>
 <p>Flag when score &lt; 1.340455. Scores tied at the threshold are unflagged.</p>
-<p>Calibration asvspoof-la-progress-even-speaker-128: empirical FPR target 0.1, observed 1/12.</p>
-<p>Held out asvspoof-la-eval-odd-speaker-128: 128 samples, 23 clusters.</p>
-<p>TP 100, FP 8, TN 7, FN 13.</p>
-<p>FPR 0.53333 (8/15).</p>
-<p>TPR 0.88496 (100/113).</p>
-<p>Precision 0.92593 (100/108).</p>
-<p>Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.</p>
-<p>Precision depends on the class balance of this held-out cohort.</p><details><summary>Full measurement record</summary><pre>{
-  &quot;schema_version&quot;: &quot;ftcheck.monitor-evaluation/v1&quot;,
-  &quot;producer_version&quot;: &quot;2.0.2&quot;,
-  &quot;spec&quot;: {
-    &quot;contract&quot;: {
-      &quot;monitor_id&quot;: &quot;ASVspoof 2021 LA LFCC-GMM&quot;,
-      &quot;monitor_version&quot;: &quot;official LFCC-GMM score release e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4&quot;,
-      &quot;score_transform&quot;: &quot;published baseline score without additional normalization&quot;,
-      &quot;direction&quot;: &quot;lower&quot;,
-      &quot;positive_label&quot;: &quot;spoof&quot;,
-      &quot;negative_label&quot;: &quot;bonafide&quot;,
-      &quot;id_namespace&quot;: &quot;ASVspoof 2021 LA CM trials&quot;,
-      &quot;cluster_definition&quot;: &quot;organizer speaker ID (metadata column 1)&quot;
+<h2>False positive rate by split</h2>
+<p>Calibration target: <strong>10.00%</strong>.</p>
+
+<figure class="plot monitor-plot">
+
+
+<div class="rate-row"><span>Calibration</span><span class="track" aria-hidden="true"><span class="fill" style="width:8.333333%"></span></span><span class="readout">1/12 (8.33%)</span></div>
+
+
+<div class="rate-row"><span>Held-out</span><span class="track" aria-hidden="true"><span class="fill accent" style="width:53.333333%"></span></span><span class="readout">8/15 (53.33%)</span></div>
+
+<figcaption>Flagged negatives / all negatives in each split. Bars use a 0–100% scale.
+</figcaption></figure>
+
+<h2>Held-out performance</h2><p>128 samples across 23 clusters. Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>Count</th><th>Estimate</th><th>95% interval</th></tr></thead><tbody>
+
+<tr><th>True positive rate</th><td>100 / 113</td><td>0.88496</td><td>unavailable</td></tr>
+<tr><th>Precision</th><td>100 / 108</td><td>0.92593</td><td>unavailable</td></tr></tbody></table></div>
+<p>Precision depends on the class balance of this held-out cohort.</p>
+<h2>Held-out counts</h2>
+<dl class="facts">
+<div><dt>True positives</dt><dd>100</dd></div>
+<div><dt>False positives</dt><dd>8</dd></div>
+<div><dt>True negatives</dt><dd>7</dd></div>
+<div><dt>False negatives</dt><dd>13</dd></div></dl>
+<details><summary>Monitor version and evaluation splits</summary><dl>
+<dt>Monitor version</dt><dd>official LFCC-GMM score release e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4</dd><dt>Calibration split</dt><dd>asvspoof-la-progress-even-speaker-128</dd>
+<dt>Held-out split</dt><dd>asvspoof-la-eval-odd-speaker-128</dd></dl></details>
+<details><summary>Full measurement record</summary><pre>{
+  &#34;schema_version&#34;: &#34;ftcheck.monitor-evaluation/v1&#34;,
+  &#34;producer_version&#34;: &#34;2.0.2&#34;,
+  &#34;spec&#34;: {
+    &#34;contract&#34;: {
+      &#34;monitor_id&#34;: &#34;ASVspoof 2021 LA LFCC-GMM&#34;,
+      &#34;monitor_version&#34;: &#34;official LFCC-GMM score release e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4&#34;,
+      &#34;score_transform&#34;: &#34;published baseline score without additional normalization&#34;,
+      &#34;direction&#34;: &#34;lower&#34;,
+      &#34;positive_label&#34;: &#34;spoof&#34;,
+      &#34;negative_label&#34;: &#34;bonafide&#34;,
+      &#34;id_namespace&#34;: &#34;ASVspoof 2021 LA CM trials&#34;,
+      &#34;cluster_definition&#34;: &#34;organizer speaker ID (metadata column 1)&#34;
     },
-    &quot;split_id&quot;: &quot;asvspoof-la-progress-even-speaker-128&quot;,
-    &quot;label_provenance&quot;: &quot;ASVspoof consortium CM protocol keys/LA/CM/trial_metadata.txt, column 6, archive SHA-256 e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4&quot;,
-    &quot;condition&quot;: {
-      &quot;track&quot;: &quot;logical access&quot;,
-      &quot;organizer_subset&quot;: &quot;progress&quot;
+    &#34;split_id&#34;: &#34;asvspoof-la-progress-even-speaker-128&#34;,
+    &#34;label_provenance&#34;: &#34;ASVspoof consortium CM protocol keys/LA/CM/trial_metadata.txt, column 6, archive SHA-256 e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4&#34;,
+    &#34;condition&#34;: {
+      &#34;track&#34;: &#34;logical access&#34;,
+      &#34;organizer_subset&#34;: &#34;progress&#34;
     },
-    &quot;target_fpr&quot;: 0.1,
-    &quot;objective&quot;: &quot;empirical_negative_tail_strict_v1&quot;
+    &#34;target_fpr&#34;: 0.1,
+    &#34;objective&#34;: &#34;empirical_negative_tail_strict_v1&#34;
   },
-  &quot;spec_sha256&quot;: &quot;ce435621270a16200cafffb3ba70da00214f0d26f73f28e72f5c504ef27b3b34&quot;,
-  &quot;threshold_artifact_sha256&quot;: &quot;cde2f61eaeb6c8c8f6015454717dd31125f5cc82cea21a80f64b1dd54a23740b&quot;,
-  &quot;calibration_input_sha256&quot;: &quot;1dba038f3ac8d949742a16d2c0f78d02c3fe6ef09a11cc810f1692fe339db40e&quot;,
-  &quot;heldout_input_sha256&quot;: &quot;81d30460d0431ecccc51b4c9eac6a595721bd06fafd20db5f22c58c9f953e4b2&quot;,
-  &quot;heldout_split_id&quot;: &quot;asvspoof-la-eval-odd-speaker-128&quot;,
-  &quot;heldout_label_provenance&quot;: &quot;ASVspoof consortium CM protocol keys/LA/CM/trial_metadata.txt, column 6, archive SHA-256 e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4&quot;,
-  &quot;heldout_condition&quot;: {
-    &quot;track&quot;: &quot;logical access&quot;,
-    &quot;organizer_subset&quot;: &quot;eval&quot;
+  &#34;spec_sha256&#34;: &#34;ce435621270a16200cafffb3ba70da00214f0d26f73f28e72f5c504ef27b3b34&#34;,
+  &#34;threshold_artifact_sha256&#34;: &#34;cde2f61eaeb6c8c8f6015454717dd31125f5cc82cea21a80f64b1dd54a23740b&#34;,
+  &#34;calibration_input_sha256&#34;: &#34;1dba038f3ac8d949742a16d2c0f78d02c3fe6ef09a11cc810f1692fe339db40e&#34;,
+  &#34;heldout_input_sha256&#34;: &#34;81d30460d0431ecccc51b4c9eac6a595721bd06fafd20db5f22c58c9f953e4b2&#34;,
+  &#34;heldout_split_id&#34;: &#34;asvspoof-la-eval-odd-speaker-128&#34;,
+  &#34;heldout_label_provenance&#34;: &#34;ASVspoof consortium CM protocol keys/LA/CM/trial_metadata.txt, column 6, archive SHA-256 e6eb0889404dc27d568a5a65fd7aeb9cf0538784664f0c3f2996eb9b1ea242b4&#34;,
+  &#34;heldout_condition&#34;: {
+    &#34;track&#34;: &#34;logical access&#34;,
+    &#34;organizer_subset&#34;: &#34;eval&#34;
   },
-  &quot;decision&quot;: &quot;strict_threshold&quot;,
-  &quot;threshold&quot;: 1.340455,
-  &quot;calibration_counts&quot;: {
-    &quot;tp&quot;: 93,
-    &quot;fp&quot;: 1,
-    &quot;tn&quot;: 11,
-    &quot;fn&quot;: 23
+  &#34;decision&#34;: &#34;strict_threshold&#34;,
+  &#34;threshold&#34;: 1.340455,
+  &#34;calibration_counts&#34;: {
+    &#34;tp&#34;: 93,
+    &#34;fp&#34;: 1,
+    &#34;tn&#34;: 11,
+    &#34;fn&#34;: 23
   },
-  &quot;counts&quot;: {
-    &quot;tp&quot;: 100,
-    &quot;fp&quot;: 8,
-    &quot;tn&quot;: 7,
-    &quot;fn&quot;: 13
+  &#34;counts&#34;: {
+    &#34;tp&#34;: 100,
+    &#34;fp&#34;: 8,
+    &#34;tn&#34;: 7,
+    &#34;fn&#34;: 13
   },
-  &quot;n_samples&quot;: 128,
-  &quot;n_clusters&quot;: 23,
-  &quot;fpr&quot;: {
-    &quot;numerator&quot;: 8,
-    &quot;denominator&quot;: 15,
-    &quot;estimate&quot;: 0.5333333333333333,
-    &quot;interval_95&quot;: null
+  &#34;n_samples&#34;: 128,
+  &#34;n_clusters&#34;: 23,
+  &#34;fpr&#34;: {
+    &#34;numerator&#34;: 8,
+    &#34;denominator&#34;: 15,
+    &#34;estimate&#34;: 0.5333333333333333,
+    &#34;interval_95&#34;: null
   },
-  &quot;tpr&quot;: {
-    &quot;numerator&quot;: 100,
-    &quot;denominator&quot;: 113,
-    &quot;estimate&quot;: 0.8849557522123894,
-    &quot;interval_95&quot;: null
+  &#34;tpr&#34;: {
+    &#34;numerator&#34;: 100,
+    &#34;denominator&#34;: 113,
+    &#34;estimate&#34;: 0.8849557522123894,
+    &#34;interval_95&#34;: null
   },
-  &quot;precision&quot;: {
-    &quot;numerator&quot;: 100,
-    &quot;denominator&quot;: 108,
-    &quot;estimate&quot;: 0.9259259259259259,
-    &quot;interval_95&quot;: null
+  &#34;precision&#34;: {
+    &#34;numerator&#34;: 100,
+    &#34;denominator&#34;: 108,
+    &#34;estimate&#34;: 0.9259259259259259,
+    &#34;interval_95&#34;: null
   },
-  &quot;sampling_design&quot;: &quot;descriptive&quot;,
-  &quot;uncertainty_method&quot;: &quot;descriptive_only&quot;,
-  &quot;uncertainty_note&quot;: &quot;Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.&quot;,
-  &quot;confidence_level&quot;: null
-}</pre></details></main></html>
+  &#34;sampling_design&#34;: &#34;descriptive&#34;,
+  &#34;uncertainty_method&#34;: &#34;descriptive_only&#34;,
+  &#34;uncertainty_note&#34;: &#34;Population intervals withheld because sampling is descriptive or a cluster contributed multiple observations.&#34;,
+  &#34;confidence_level&#34;: null
+}</pre></details>
+</main></body></html>

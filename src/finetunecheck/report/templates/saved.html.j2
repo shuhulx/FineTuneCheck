@@ -1,33 +1,40 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Saved evaluation comparison</title>
-<style>
-body{font:16px/1.5 system-ui,sans-serif;color:#18252b;max-width:80rem;padding:2rem;margin:auto}
-h1,h2{line-height:1.2}table{width:100%;border-collapse:collapse}th,td{vertical-align:top;text-align:left;border-bottom:1px solid #bbc7cc;padding:.6rem}
-pre,code,td{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#434f53}summary{cursor:pointer}
-.cols{display:grid;grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}
-details{border:1px solid #b3c0c5;padding:.65rem;margin:.5rem 0}h3{margin:.5rem 0}
-</style></head><body>
-<h1>Saved evaluation comparison</h1>
+{% extends "research-layout.html.j2" %}
+{% from "readings.html.j2" import value, interval, rate, effect %}
+{% block title %}Saved evaluation comparison{% endblock %}
+{% block content %}
 <p>{{r.arms.baseline.settings.model}} → {{r.arms.candidate.settings.model}}</p>
-<p><b>{{r.statistics.status}}</b> · {{r.scorer}} · {{r.spec.direction}} is better · {{r.spec.purpose}} comparison</p>
-<h2>Overall result</h2>
-<p>{{r.statistics.estimand}} Independent unit: {{r.statistics.independent_unit}}. {{r.statistics.repeat_policy}}</p>
-<p>Mean effect: {{r.statistics.mean_effect if r.statistics.mean_effect is not none else 'unavailable'}} over {{r.statistics.scored_units}} identified scored units.
-{{'Available-pairs analysis requested.' if r.spec.available_pairs else 'Strict complete-pair analysis.'}}</p>
-<p>Sampling interval: {{r.statistics.interval if r.statistics.interval is not none else 'unavailable'}}.
-{{r.statistics.method}} Confidence {{r.statistics.confidence}}. Practical effect margin {{r.statistics.margin}}.</p>
-<p>Assumptions: {{r.statistics.assumptions}} {{r.statistics.judge_uncertainty}}</p>
-<p>Finite-cohort identification bounds: {{r.statistics.finite_cohort_bounds if r.statistics.finite_cohort_bounds is not none else 'unavailable'}}.</p>
-{% for msg in r.statistics.limitations %}<p>{{msg}}</p>{% endfor %}
-<h2>Missing-outcome sensitivity</h2><p>These are finite-roster bounds under the stated score ranges for unobserved outcomes. Measured scores stay fixed. {{r.statistics.missing_sensitivity.missingness_counts}}</p>
-{% for s in r.statistics.missing_sensitivity.scenarios %}<p>{{s.name}} · missing baseline {{s.baseline_range}} · missing candidate {{s.candidate_range}} · effect {{s.effect_bounds}} · {{s.finite_roster_conclusion}}</p>{% endfor %}
-<h2>Coverage</h2><ul>{% for key,value in r.coverage.items() %}<li>{{key|replace('_',' ')}}: {{value if value is not none else 'unknown'}}</li>{% endfor %}</ul>
+<p class="muted">{{r.scorer}} · {{r.spec.direction}} is better · {{r.spec.purpose}} comparison</p>
+{% set stats=r.statistics %}{% set cov=r.coverage %}
+<dl class="facts"><div><dt>Mean paired effect</dt><dd>{{value(stats.mean_effect)}}</dd></div>
+<div><dt>Scored units</dt><dd>{{stats.scored_units}}</dd></div>
+<div><dt>Sampling interval</dt><dd>{{interval(stats.interval)}}</dd></div></dl>
+<p>Inference: {{stats.status|replace('_',' ')}}. {% for msg in stats.limitations %}{{msg}} {% endfor %}</p>
+{% if r.ledger|length > 0 and r.ledger|length <= 8 and r.spec.score_range %}
+<h2>Change by paired observation</h2>
+{% set span=r.spec.score_range[1]-r.spec.score_range[0] %}
+<figure class="plot">{% for row in r.ledger %}{{effect('Sample ' ~ row.unit.sample_id ~ ' · epoch ' ~ row.unit.epoch ~ (' · ' ~ row.unit.condition if row.unit.condition else ''), row.effect, span)}}{% endfor %}
+<figcaption>Direction-adjusted score change. Zero is centred. The scale runs from −{{span}} to +{{span}}.</figcaption></figure>{% endif %}
+<h2>Coverage</h2>
+{% if cov.intended and cov.intended == cov.matched == cov.scored_pairs %}
+<p>All {{cov.intended}} planned pairs were matched and scored.</p>
+{% elif cov.intended %}<figure class="plot">
+{% for label, n in [('Planned',cov.intended),('Matched',cov.matched),('Scored pairs',cov.scored_pairs)] %}
+{{rate(label, n/cov.intended if n is number else none, value(n) ~ ' / ' ~ cov.intended) }}
+{% endfor %}<figcaption>Counts use the planned roster as their reference.</figcaption></figure>{% endif %}
+<details><summary>All coverage counts</summary><dl class="cols">{% for key,n in cov.items() %}<div><dt>{{key|replace('_',' ')}}</dt><dd>{{n if n is not none else 'unknown'}}</dd></div>{% endfor %}</dl></details>
 <p>Evaluation compatibility: {{r.compatibility.status}}. {{r.compatibility.interpretation}}</p>
 {% if r.compatibility.missing_protocol %}<p>Missing protocol evidence: {{r.compatibility.missing_protocol|join(', ')}}</p>{% endif %}
 {% if r.compatibility.conflicts %}<p>Protocol conflicts: {{r.compatibility.conflicts|join(', ')}}</p>{% endif %}
+<details><summary>Statistical method and missing outcomes</summary>
+<p>{{stats.estimand}} Independent unit: {{stats.independent_unit}}. {{stats.repeat_policy}}
+{{'Available-pairs analysis requested.' if r.spec.available_pairs else 'Strict complete-pair analysis.'}}</p>
+<p>{{stats.method}} Confidence {{stats.confidence}}. Practical effect margin {{stats.margin}}. {{stats.assumptions}} {{stats.judge_uncertainty}}</p>
+<p>Finite-cohort identification bounds: {{interval(stats.finite_cohort_bounds)}}. The ranges below apply only to missing outcomes.</p>
+<dl class="cols">{% for k,n in stats.missing_sensitivity.missingness_counts.items() %}<div><dt>{{k|replace('_',' ')}}</dt><dd>{{n}}</dd></div>{% endfor %}</dl>
+<div class="scroll"><table><thead><tr><th>Scenario</th><th>Missing baseline</th><th>Missing candidate</th><th>Effect bounds</th><th>Conclusion</th></tr></thead><tbody>
+{% for s in stats.missing_sensitivity.scenarios %}<tr><th>{{s.name}}</th><td>{{interval(s.baseline_range)}}</td><td>{{interval(s.candidate_range)}}</td><td>{{interval(s.effect_bounds)}}</td><td>{{s.finite_roster_conclusion|replace('_',' ')}}</td></tr>{% endfor %}</tbody></table></div></details>
 <details><summary>Source artifacts and evaluation conditions</summary>
-{% for name,arm in r.arms.items() %}<h3>{{name}}</h3><pre>{{arm|tojson(indent=2)}}</pre>{% endfor %}
+{% for name,arm in r.arms.items() %}<h3>{{name|capitalize}}</h3><pre>{{arm|tojson(indent=2)}}</pre>{% endfor %}
 <pre>{{r.compatibility.differences|tojson(indent=2)}}</pre></details>
 <h2>Paired evidence</h2><p>Raw delta is candidate minus baseline. Positive effect indicates improvement under the selected direction.</p>
 {% for row in r.ledger %}<details><summary>{{row.status}} · {{row.unit.task}} / {{row.unit.sample_id}} · epoch {{row.unit.epoch}} {{row.unit.condition}} · effect {{row.effect if row.effect is not none else 'unavailable'}}</summary>
@@ -38,4 +45,4 @@ details{border:1px solid #b3c0c5;padding:.65rem;margin:.5rem 0}h3{margin:.5rem 0
 <b>Output</b><pre>{{item.output if item.output is not none else 'unrecorded'}}</pre>
 <p>{{item.explanation or ''}} {{item.error or ''}}</p><small>{{item.source_ref}}</small>{% else %}<p>No record</p>{% endif %}
 </article>{% endfor %}</div></details>{% endfor %}
-</body></html>
+{% endblock %}

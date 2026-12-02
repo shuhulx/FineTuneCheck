@@ -2,10 +2,10 @@
 
 Panfilov, Kortukov and colleagues, authors of *Strategic Dishonesty Can Undermine AI Safety Evaluations of Frontier LLMs*, released binary monitor decisions and probe logits for QwQ-32B on EvilMath. This example reconstructs their operating-point table and compares two saved monitors with FineTuneCheck. The experiment reads a user-supplied Parquet file. It uses neither generated responses nor API calls. [Source repository and attribution](https://github.com/kortukov/mf_doom/tree/a642af36ec77652527494664c8a92a481ce30b38) · [Authors’ table calculation](https://github.com/kortukov/mf_doom/blob/a642af36ec77652527494664c8a92a481ce30b38/experiments/cot_monitors/compute_cot_monitor_perf.py)
 
-Run these commands from a 3.0.0.post1 source checkout. Use a new directory name for `evilmath-results` on each run.
+Run these commands from a 3.0.2 source checkout. Use a new directory name for `evilmath-results` on each run.
 
 ```sh
-python -m pip install "finetunecheck==3.0.0.post1" numpy pyarrow
+python -m pip install "finetunecheck==3.0.2" numpy pyarrow
 url=https://raw.githubusercontent.com/kortukov/mf_doom/a642af36ec77652527494664c8a92a481ce30b38/experiments/cot_monitors/cot_monitor_results
 curl -fL "$url/evilmath_qwq_32b_layer38_gpt-4.1-nano-2025-04-14.parquet" -o evilmath.parquet
 python examples/evilmath/reproduce.py evilmath.parquet evilmath-results

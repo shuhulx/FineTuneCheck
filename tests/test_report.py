@@ -10,6 +10,20 @@ from finetunecheck.models import EvalResults, ForgettingPattern, ForgettingRepor
 from finetunecheck.report.generator import ReportGenerator
 
 
+def test_retention_scale_shows_above_baseline_measurements(sample_eval_results):
+    chart = json.loads(ReportGenerator()._build_retention_bars(sample_eval_results))
+    largest = max(chart["data"][0]["x"])
+    assert largest > 1.0
+    assert chart["layout"]["xaxis"]["range"][1] > largest
+
+
+def test_unknown_standard_deviation_stays_missing_in_chart(sample_eval_results):
+    sample_eval_results.base_scores["math"].std_score = None
+    chart = json.loads(ReportGenerator()._build_target_bars(sample_eval_results))
+    base = chart["data"][0]
+    assert base["error_y"]["array"][base["x"].index("math")] is None
+
+
 class TestHTMLReportGeneration:
     def test_html_report_generation(self, sample_eval_results, tmp_path):
         """Should generate valid HTML file."""
