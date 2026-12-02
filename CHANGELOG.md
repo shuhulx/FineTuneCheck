@@ -2,6 +2,8 @@
 
 ## 3.0.0
 
+- Stabilize the documented CLI, Python and versioned evidence interfaces. Document exit codes, integration requirements and migration. Require patched dependency versions for supported installs. [Interface contracts](docs/contracts.md) · [Migration guide](MIGRATION.md)
+
 - Add experimental monitor transfer and matched intervention analysis. Compare frozen, recalibrated and retrained operating points, or link paired control effects to a declared operator and hook. The Pythia study example verifies five related sets of local evidence. [Research guide](docs/research.md) · [Pythia verifier](docs/pythia-study.md)
 
 - Compare native and Inspect logs by compound observation ID. Reports retain missingness, repeated observations, scorer identity and raw responses where available. Evaluate bounded missing outcomes and ordered checkpoint contrasts.

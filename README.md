@@ -2,7 +2,9 @@
 
 FineTuneCheck compares two model evaluations on the same examples. Its paired report shows which answers changed, which scores are missing and whether the prompts, scorers and generation settings are comparable. It also measures false alarms, missed detections and disagreement between monitors with saved scores or decisions.
 
-[![CI](https://github.com/shuhulx/FineTuneCheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shuhulx/FineTuneCheck/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/finetunecheck)](https://pypi.org/project/finetunecheck/)
+[![CI](https://github.com/shuhulx/FineTuneCheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shuhulx/FineTuneCheck/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/finetunecheck)](https://pypi.org/project/finetunecheck/) [![Python](https://img.shields.io/pypi/pyversions/finetunecheck)](https://pypi.org/project/finetunecheck/) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/LICENSE)
+
+FineTuneCheck 3.0 is stable for the documented evaluation, saved-evidence and reporting interfaces. Monitor transfer, matched intervention studies and deep diagnostics remain experimental. [Supported interfaces](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/contracts.md)
 
 ## Try a paired evaluation
 
@@ -58,7 +60,7 @@ The report separates observed pairs from the intended roster. Score-range bounds
 
 ## Run models locally
 
-Install `finetunecheck[inference]` for Transformers and PEFT, or `finetunecheck[inspect]` to read Inspect logs. Other extras include `gguf`, `vllm`, `deep`, `api-judge` and `mcp`. Install extras with `python -m pip install "finetunecheck[inference]==3.0.0"`.
+Install `finetunecheck[inference]` for Transformers and PEFT, or `finetunecheck[inspect]` to read Inspect logs. Install extras with `python -m pip install "finetunecheck[inference]==3.0.0"`. The `gguf`, `deep`, `api-judge` and `mcp` extras add other capabilities. The separately provisioned vLLM backend is platform-dependent. [Installation and migration](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/MIGRATION.md)
 
 ```sh
 ftcheck quick BASE_MODEL FINETUNED_MODEL --report smoke.html

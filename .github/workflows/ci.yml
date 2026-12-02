@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
@@ -135,6 +135,16 @@ jobs:
           /tmp/ftcheck-core/bin/pip check
           /tmp/ftcheck-core/bin/python -c "import importlib.metadata, sys, finetunecheck; assert finetunecheck.__version__ == importlib.metadata.version('finetunecheck') == '3.0.0'; assert 'torch' not in sys.modules and 'transformers' not in sys.modules"
           /tmp/ftcheck-core/bin/ftcheck --version
+          /tmp/ftcheck-core/bin/ftcheck --help
+          /tmp/ftcheck-core/bin/ftcheck demo /tmp/ftcheck-demo
+          status=0
+          /tmp/ftcheck-core/bin/ftcheck quick baseline candidate --device cpu > /tmp/ftcheck-quick.log 2>&1 || status=$?
+          test "$status" -eq 2
+          grep -F 'finetunecheck[inference]' /tmp/ftcheck-quick.log
+          status=0
+          /tmp/ftcheck-core/bin/ftcheck serve > /tmp/ftcheck-serve.log 2>&1 || status=$?
+          test "$status" -eq 2
+          grep -F 'finetunecheck[mcp]' /tmp/ftcheck-serve.log
       - name: Fresh MCP wheel
         run: |
           python -m venv /tmp/ftcheck-mcp

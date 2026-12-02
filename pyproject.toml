@@ -17,7 +17,7 @@ classifiers = [
     "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -25,27 +25,28 @@ classifiers = [
 ]
 dependencies = [
     "filelock>=4.3.2",
-    "pydantic>=2.0,<3.0",
-    "typer>=0.12",
+    "pydantic>=2.4,<3.0",
+    "typer>=0.16,<1",
     "rich>=13.0",
     "plotly>=5.18",
-    "jinja2>=3.1",
+    "jinja2>=3.1.6",
     "pyyaml>=6.0",
     "rouge-score>=0.1",
+    "nltk>=3.10.4",
 ]
 
 [project.optional-dependencies]
 inspect = ["inspect-ai==0.3.292"]
-inference = ["torch>=2.6,<3.0", "transformers>=5.20.2,<6", "peft>=0.21.3", "accelerate>=1.15,<2"]
+inference = ["torch>=2.15,<3.0", "transformers>=5.20.2,<6", "peft>=0.21.3", "accelerate>=1.15,<2"]
 deep = [
-    "torch>=2.6,<3.0",
+    "torch>=2.15,<3.0",
     "transformers>=5.20.2,<6",
     "peft>=0.21.3",
     "accelerate>=1.15,<2",
     "scipy>=1.11",
     "numpy>=1.24",
 ]
-vllm = ["vllm>=0.4"]
+vllm = ["vllm>=0.34", "torch>=2.15,<3.0"]
 gguf = ["llama-cpp-python>=0.2"]
 mcp = ["mcp>=1.30,<2.0"]
 api-judge = ["anthropic>=0.25", "openai>=1.0"]
@@ -60,13 +61,12 @@ dev = [
     "ruff==0.16.4",
 ]
 all = [
-    "torch>=2.6,<3.0",
+    "torch>=2.15,<3.0",
     "transformers>=5.20.2,<6",
     "peft>=0.21.3",
     "accelerate>=1.15,<2",
     "scipy>=1.11",
     "numpy>=1.24",
-    "vllm>=0.4",
     "llama-cpp-python>=0.2",
     "mcp>=1.30,<2.0",
     "anthropic>=0.25",

@@ -361,26 +361,38 @@ def create_backend(
     if preference not in {"auto", "transformers", "vllm"}:
         raise ValueError(f"Unknown inference backend: {preference}")
 
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    try:
+        from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    resolved_device = detect_device(device)
+        resolved_device = detect_device(device)
+        dtype = _dtype_for_device(resolved_device)
+    except ModuleNotFoundError as exc:
+        if exc.name in {"torch", "transformers"}:
+            raise ImportError(
+                'Transformers inference requires: pip install "finetunecheck[inference]"'
+            ) from exc
+        raise
+
     use_device_map_auto = device == "auto" and resolved_device != "cpu"
-    dtype = _dtype_for_device(resolved_device)
     load_kwargs = {
         "dtype": dtype,
         "device_map": "auto" if use_device_map_auto else None,
     }
 
     if spec.model_type == ModelType.LORA:
+        try:
+            from peft import PeftConfig, PeftModel
+        except ModuleNotFoundError as exc:
+            if exc.name == "peft":
+                raise ImportError(
+                    'PEFT adapters require: pip install "finetunecheck[inference]"'
+                ) from exc
+            raise
         if not spec.base_model:
-            from peft import PeftConfig
-
             peft_config = PeftConfig.from_pretrained(spec.path)
             spec = spec.model_copy(update={"base_model": peft_config.base_model_name_or_path})
         if not spec.base_model:
             raise ValueError("PEFT adapter does not declare base_model_name_or_path")
-        from peft import PeftModel
-
         base = AutoModelForCausalLM.from_pretrained(spec.base_model, **load_kwargs)
         adapter_kwargs = {"revision": spec.revision} if spec.revision else {}
         model: Any = (

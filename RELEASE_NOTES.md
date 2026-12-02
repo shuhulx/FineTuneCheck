@@ -2,6 +2,8 @@
 
 Review model changes on matched examples, inspect individual regressions and measure monitor errors against a separate reference. Version 3.0 reads native results and a documented subset of Inspect logs without running a model. Reports retain observation IDs, failures, coverage and the settings used to score each arm.
 
+The documented CLI commands, Python entry points and versioned evidence formats are stable in 3.x. Scientific conclusions depend on the evaluation protocol and cohort. [Supported interfaces](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/contracts.md)
+
 - Compare saved evaluations, bound missing outcomes and follow a checkpoint across successive comparisons.
 - Calibrate a monitor threshold once, then apply it to disjoint held-out scores. Inspect paired monitor disagreements, class-specific judge errors and abstentions.
 - Use experimental offline methods for monitor transfer, matched intervention outcomes and a five-part Pythia study. These reports retain coverage, thresholds, control bindings and design limitations. [Research methods](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/research.md) · [Study verifier](https://github.com/shuhulx/FineTuneCheck/blob/v3.0.0/docs/pythia-study.md)

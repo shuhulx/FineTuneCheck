@@ -195,7 +195,10 @@ def run(
 
     with console.status("[bold cyan]Running evaluation...[/bold cyan]", spinner="dots"):
         runner = EvalRunner(config)
-        results = runner.run()
+        try:
+            results = runner.run()
+        except (ImportError, OSError, ValueError) as exc:
+            raise typer.BadParameter(str(exc)) from exc
 
     _print_results(results)
 
@@ -230,7 +233,10 @@ def quick(
 
     with console.status("[bold cyan]Running quick evaluation...[/bold cyan]", spinner="dots"):
         runner = EvalRunner(config)
-        results = runner.run()
+        try:
+            results = runner.run()
+        except (ImportError, OSError, ValueError) as exc:
+            raise typer.BadParameter(str(exc)) from exc
 
     _print_results(results)
 
@@ -284,7 +290,10 @@ def compare(
 
     with console.status(f"[bold cyan]Comparing {len(ft_map)} runs...[/bold cyan]", spinner="dots"):
         comparator = MultiRunComparator()
-        result = comparator.compare(base_model, ft_map, config)
+        try:
+            result = comparator.compare(base_model, ft_map, config)
+        except (ImportError, OSError, ValueError) as exc:
+            raise typer.BadParameter(str(exc)) from exc
 
     # Print results for each run
     for name, res in result.runs.items():
@@ -314,7 +323,12 @@ def serve(
     """Start MCP server for AI assistant integration."""
     import asyncio
 
-    from finetunecheck.mcp.server import main as mcp_main
+    try:
+        from finetunecheck.mcp.server import main as mcp_main
+    except ModuleNotFoundError as exc:
+        if exc.name == "mcp":
+            raise typer.BadParameter('MCP requires: pip install "finetunecheck[mcp]"') from exc
+        raise
 
     asyncio.run(mcp_main())
 
